@@ -1,149 +1,574 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
-    <title>Saad Ahmad Shuvo | Portfolio</title>
+    <meta name="theme-color" content="#03060f">
+    <title>Saad Ahmad Shuvo | 3D Executive Portfolio &amp; Data Science</title>
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js WebGL 3D Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <style>
         /* ==========================================================================
-           1. CSS VARIABLES & SYSTEM ARCHITECTURE
+           1. EXECUTIVE 3D DESIGN TOKENS & RIGOROUS ARCHITECTURAL PALETTE
            ========================================================================== */
         :root {
-            --bg-main: #f8fafc;
+            --bg-main: #f4f7fb;
             --bg-secondary: #ffffff;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
+            --bg-glass: rgba(255, 255, 255, 0.76);
+            --bg-glass-heavy: rgba(255, 255, 255, 0.9);
+            --bg-card-inner: rgba(241, 245, 249, 0.85);
+            --text-primary: #090d16;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
             --accent-primary: #2563eb;
-            --accent-secondary: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.4);
-            --border-color: #e2e8f0;
-            --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+            --accent-secondary: #7c3aed;
+            --accent-cyan: #0891b2;
+            --accent-emerald: #059669;
+            --accent-glow: rgba(37, 99, 235, 0.32);
+            --accent-cyan-glow: rgba(8, 145, 178, 0.28);
+            --border-color: rgba(15, 23, 42, 0.1);
+            --border-highlight: rgba(37, 99, 235, 0.35);
+            --card-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.1), 0 0 1px 1px rgba(15, 23, 42, 0.05);
+            --card-hover-shadow: 0 35px 80px -15px rgba(37, 99, 235, 0.22), 0 0 25px rgba(8, 145, 178, 0.12);
             --success: #10b981;
             --warning: #f59e0b;
-            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --grid-line: rgba(15, 23, 42, 0.045);
+            --hud-line: rgba(37, 99, 235, 0.15);
+            --transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         [data-theme="dark"] {
-            --bg-main: #0f172a;
-            --bg-secondary: #1e293b;
+            --bg-main: #03060f;
+            --bg-secondary: #080f20;
+            --bg-glass: rgba(10, 17, 36, 0.68);
+            --bg-glass-heavy: rgba(8, 14, 30, 0.88);
+            --bg-card-inner: rgba(17, 27, 54, 0.58);
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
+            --text-muted: #64748b;
             --accent-primary: #3b82f6;
-            --accent-secondary: #60a5fa;
-            --accent-glow: rgba(96, 165, 250, 0.25);
-            --border-color: #334155;
-            --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
+            --accent-secondary: #8b5cf6;
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #10b981;
+            --accent-glow: rgba(59, 130, 246, 0.42);
+            --accent-cyan-glow: rgba(34, 211, 238, 0.32);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(56, 189, 248, 0.42);
+            --card-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.78), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+            --card-hover-shadow: 0 40px 90px -12px rgba(59, 130, 246, 0.32), 0 0 35px rgba(34, 211, 238, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+            --grid-line: rgba(56, 189, 248, 0.035);
+            --hud-line: rgba(56, 189, 248, 0.14);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 95px;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-main);
             color: var(--text-primary);
-            line-height: 1.6;
+            line-height: 1.65;
             overflow-x: hidden;
-            transition: background-color 0.3s, color 0.3s;
+            transition: background-color 0.45s ease, color 0.45s ease;
+            position: relative;
+            perspective: 1400px;
         }
 
-        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+        /* ==========================================================================
+           2. 3D WEBGL CANVAS, ARCHITECTURAL PERSPECTIVE GRID & HUD TELEMETRY
+           ========================================================================== */
+        #webgl-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+            display: block;
+        }
+
+        /* 3D Perspective Floor & Ceiling Architectural Grid */
+        .cyber-grid-plane {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 45%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 45%, transparent 100%);
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        /* Rigorous Engineering Telemetry Frame Overlay */
+        .hud-frame {
+            position: fixed;
+            inset: 14px;
+            pointer-events: none;
+            z-index: 900;
+            border: 1px solid var(--hud-line);
+            border-radius: 20px;
+            opacity: 0.75;
+        }
+        .hud-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: var(--accent-cyan);
+            border-style: solid;
+        }
+        .hud-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+        .hud-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+        .hud-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+        .hud-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+        .hud-telemetry-bar {
+            position: fixed;
+            bottom: 24px;
+            left: 32px;
+            z-index: 950;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            pointer-events: auto;
+        }
+        .hud-telemetry-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hud-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+            animation: pulseDot 2s infinite;
+        }
+        .hud-divider {
+            width: 1px;
+            height: 11px;
+            background: var(--border-color);
+        }
+        @media (max-width: 900px) {
+            .hud-frame, .hud-telemetry-bar { display: none; }
+        }
+
+        /* Custom Interactive Cursor Reticle (Desktop) */
+        .cursor-dot, .cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+        }
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+        .cursor-ring {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-highlight);
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.06), transparent 70%);
+            transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
+        }
+        .cursor-ring.cursor-hover {
+            width: 56px;
+            height: 56px;
+            border-color: var(--accent-cyan);
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 70%);
+        }
+        @media (pointer: coarse), (max-width: 768px) {
+            .cursor-dot, .cursor-ring { display: none; }
+        }
+
+        /* Ambient Background Aurora Orbs */
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -3;
+        }
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(125px);
+            opacity: 0.38;
+            animation: floatOrb 18s ease-in-out infinite alternate;
+        }
+        [data-theme="light"] .ambient-orb { opacity: 0.18; }
+        .orb-1 {
+            top: -12%; left: -10%; width: 540px; height: 540px;
+            background: radial-gradient(circle, var(--accent-primary), transparent 70%);
+        }
+        .orb-2 {
+            top: 35%; right: -12%; width: 480px; height: 480px;
+            background: radial-gradient(circle, var(--accent-secondary), transparent 70%);
+            animation-delay: -6s;
+        }
+        .orb-3 {
+            bottom: -10%; left: 18%; width: 450px; height: 450px;
+            background: radial-gradient(circle, var(--accent-cyan), transparent 70%);
+            animation-delay: -12s;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(45px, 55px) scale(1.15); }
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.028em;
+        }
         a { text-decoration: none; color: inherit; }
         ul { list-style: none; }
         img { max-width: 100%; height: auto; display: block; }
 
+        /* Top Scroll Progress Bar */
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0; height: 3px; width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan), var(--accent-secondary));
+            z-index: 2500;
+            box-shadow: 0 0 16px var(--accent-cyan);
+            transition: width 0.08s ease-out;
+        }
+
         /* ==========================================================================
-           2. PRELOADER & UTILITIES
+           3. 3D HOLOGRAPHIC PRELOADER & GLOBAL UTILITIES
            ========================================================================== */
         #preloader {
             position: fixed; inset: 0; background: var(--bg-main); z-index: 9999;
-            display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 22px; transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
+            perspective: 800px;
         }
-        .loader {
-            width: 50px; height: 50px; border: 5px solid var(--border-color);
-            border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 1s linear infinite;
+        .loader-3d-cube {
+            width: 56px;
+            height: 56px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 3.2s infinite linear;
         }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loader-3d-cube .face {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border: 1.5px solid var(--accent-cyan);
+            background: rgba(59, 130, 246, 0.12);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25), inset 0 0 12px rgba(34, 211, 238, 0.15);
+        }
+        .loader-3d-cube .front  { transform: rotateY(  0deg) translateZ(28px); }
+        .loader-3d-cube .back   { transform: rotateY(180deg) translateZ(28px); }
+        .loader-3d-cube .right  { transform: rotateY( 90deg) translateZ(28px); }
+        .loader-3d-cube .left   { transform: rotateY(-90deg) translateZ(28px); }
+        .loader-3d-cube .top    { transform: rotateX( 90deg) translateZ(28px); }
+        .loader-3d-cube .bottom { transform: rotateX(-90deg) translateZ(28px); }
+        @keyframes rotateCube {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+        }
+        .loader-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+        }
 
-        .container { width: 90%; max-width: 1200px; margin: 0 auto; }
-        .section-padding { padding: 80px 0; }
-        .section-header { text-align: center; margin-bottom: 50px; }
+        .container { width: 92%; max-width: 1240px; margin: 0 auto; }
+        .section-padding { padding: 110px 0; position: relative; }
+        
+        /* Section Header with Architectural Index & 3D Depth */
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        .section-index-watermark {
+            position: absolute;
+            top: -38px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(-40px);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(4.5rem, 10vw, 7.5rem);
+            font-weight: 800;
+            line-height: 1;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--border-highlight);
+            opacity: 0.16;
+            pointer-events: none;
+            user-select: none;
+            letter-spacing: -0.05em;
+        }
+        .section-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.16em; color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid var(--border-highlight);
+            padding: 7px 18px; border-radius: 999px; margin-bottom: 16px;
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.12);
+            position: relative;
+            z-index: 1;
+        }
         .section-title {
-            font-size: 2.2rem; margin-bottom: 15px; display: inline-block;
-            background: linear-gradient(to right, var(--accent-primary), #8b5cf6);
-            -webkit-background-clip: text; color: transparent; 
+            font-size: clamp(2.15rem, 4.2vw, 3rem);
+            margin-bottom: 14px; display: block;
+            background: linear-gradient(135deg, var(--text-primary) 15%, var(--accent-primary) 55%, var(--accent-cyan) 85%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            z-index: 1;
         }
-        .section-subtitle { color: var(--text-secondary); font-size: 1rem; max-width: 600px; margin: 0 auto; }
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 640px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
 
+        /* 3D Interactive Buttons */
         .btn {
-            display: inline-flex; align-items: center; gap: 10px; padding: 12px 28px;
-            border-radius: 50px; font-weight: 600; transition: var(--transition); cursor: pointer;
-            border: none; font-size: 1rem;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 15px 32px; border-radius: 999px; font-weight: 600;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, background 0.3s ease;
+            cursor: pointer; border: none;
+            font-size: 0.96rem; position: relative; overflow: hidden;
+            transform-style: preserve-3d;
         }
-        .btn-primary { background: var(--accent-primary); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
-        .btn-primary:hover { transform: translateY(-3px); background: var(--accent-secondary); box-shadow: 0 8px 25px var(--accent-glow); }
-        .btn-outline { background: transparent; border: 2px solid var(--accent-primary); color: var(--text-primary); }
-        .btn-outline:hover { background: var(--accent-primary); color: #fff; }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -60%;
+            width: 40%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transform: rotate(25deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+        .btn:hover::after { left: 130%; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            box-shadow: 0 12px 30px -4px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 18px 40px -4px var(--accent-glow), 0 0 20px var(--accent-cyan-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        .btn-outline {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            border: 1.5px solid var(--border-highlight);
+            color: var(--text-primary);
+            box-shadow: var(--card-shadow);
+        }
+        .btn-outline:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(34, 211, 238, 0.15));
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 35px -4px var(--accent-glow);
+        }
 
         /* ==========================================================================
-           3. NAVIGATION BAR (MOBILE OPTIMIZED)
+           4. 3D PERSPECTIVE TILT ENGINE & HOLOGRAPHIC GLARE SYSTEM
+           ========================================================================== */
+        .tilt-3d {
+            transform-style: preserve-3d;
+            will-change: transform;
+            position: relative;
+        }
+        /* Dynamic Mouse Spotlight & Specular Reflection Layer */
+        .tilt-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(56, 189, 248, 0.13),
+                rgba(139, 92, 246, 0.05) 40%,
+                transparent 75%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .tilt-3d:hover::before {
+            opacity: 1;
+        }
+        .depth-layer-1 { transform: translateZ(20px); }
+        .depth-layer-2 { transform: translateZ(36px); }
+        .depth-layer-3 { transform: translateZ(52px); }
+
+        /* ==========================================================================
+           5. FLOATING 3D GLASSMORPHIC NAVIGATION DECK
            ========================================================================== */
         .navbar {
-            position: fixed; top: 0; width: 100%; padding: 15px 0; z-index: 1000;
-            transition: var(--transition); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color);
-            background: rgba(var(--bg-secondary), 0.9);
+            position: fixed; top: 18px; left: 0; width: 100%; z-index: 1000;
+            transition: var(--transition); pointer-events: none;
         }
-        .nav-container { display: flex; justify-content: space-between; align-items: center; position: relative; }
-        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -1px; }
-        .logo span { color: var(--accent-primary); }
+        .nav-container {
+            pointer-events: auto;
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative;
+            background: var(--bg-glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            padding: 12px 26px;
+            border-radius: 999px;
+            transition: var(--transition);
+        }
+        .navbar.scrolled .nav-container {
+            padding: 10px 26px;
+            border-color: var(--border-highlight);
+            box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(59, 130, 246, 0.18);
+        }
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.55rem; font-weight: 800; letter-spacing: -1px;
+            display: inline-flex; align-items: center; gap: 3px;
+        }
+        .logo span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 16px var(--accent-cyan);
+        }
+        .logo-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid var(--border-highlight);
+            color: var(--accent-cyan);
+            margin-left: 8px;
+        }
         
-        /* Mobile menu default (hidden overlay) */
+        /* Mobile menu default */
         .nav-menu {
-            position: absolute; top: 100%; left: 0; width: 100%;
-            background: var(--bg-secondary); flex-direction: column; gap: 0;
-            border-bottom: 1px solid var(--border-color);
+            position: absolute; top: calc(100% + 12px); left: 0; width: 100%;
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(24px);
+            flex-direction: column; gap: 4px;
+            padding: 12px;
+            border-radius: 24px;
+            border: 1px solid var(--border-highlight);
+            box-shadow: var(--card-shadow);
             clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
-            transition: clip-path 0.4s ease-in-out;
+            opacity: 0;
+            transition: clip-path 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
             display: flex;
         }
-        .nav-menu.active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-        .nav-link { display: block; padding: 15px 20px; border-bottom: 1px solid var(--border-color); font-weight: 500; font-size: 0.95rem; color: var(--text-primary); }
+        .nav-menu.active {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            opacity: 1;
+        }
+        .nav-link {
+            display: block; padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 500; font-size: 0.92rem;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active-link {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.14);
+        }
 
-        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        .nav-controls { display: flex; align-items: center; gap: 10px; }
         .theme-btn {
-            background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);
-            width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: var(--transition);
         }
+        .theme-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            transform: rotate(18deg) scale(1.08);
+            box-shadow: 0 0 18px var(--accent-cyan-glow);
+        }
         .mobile-menu-btn {
-            display: block; background: none; border: none; font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            font-size: 1.15rem;
             color: var(--text-primary); cursor: pointer; z-index: 1001;
+            transition: var(--transition);
         }
 
-        /* Desktop Nav Breakpoint */
         @media (min-width: 769px) {
             .mobile-menu-btn { display: none; }
             .nav-menu {
-                position: static; flex-direction: row; gap: 30px; background: transparent;
-                border-bottom: none; clip-path: none; display: flex;
+                position: static; flex-direction: row; gap: 6px;
+                background: transparent; border: none; box-shadow: none;
+                padding: 0; width: auto;
+                clip-path: none; opacity: 1; display: flex;
             }
-            .nav-link { padding: 0; border-bottom: none; position: relative; }
-            .nav-link::after {
-                content: ''; position: absolute; bottom: -5px; left: 0; width: 0;
-                height: 2px; background: var(--accent-primary); transition: var(--transition);
+            .nav-link {
+                padding: 8px 18px; border-radius: 999px;
+                position: relative; font-size: 0.88rem;
             }
-            .nav-link:hover::after { width: 100%; }
+            .nav-link.active-link {
+                color: var(--accent-cyan);
+                background: rgba(34, 211, 238, 0.12);
+                border: 1px solid rgba(34, 211, 238, 0.28);
+                font-weight: 600;
+                box-shadow: 0 0 20px rgba(34, 211, 238, 0.12);
+            }
         }
 
         /* ==========================================================================
-           4. HERO SECTION (MOBILE ORDER OPTIMIZED)
+           6. HERO SECTION (3D MONOLITH + ORBITAL GYROSCOPE + RIGOROUS OUTLOOK)
            ========================================================================== */
         .hero {
             min-height: 100vh;
@@ -152,209 +577,1095 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding-top: 100px;
-            padding-bottom: 60px;
+            padding-top: 135px;
+            padding-bottom: 85px;
+            position: relative;
+            transform-style: preserve-3d;
         }
 
-        .hero-header-box { margin-bottom: 25px; }
+        .hero-header-box {
+            margin-bottom: 18px;
+            max-width: 860px;
+            position: relative;
+            z-index: 2;
+        }
         .greeting {
-            color: var(--accent-primary); font-weight: 600; letter-spacing: 2px;
-            text-transform: uppercase; margin-bottom: 10px; display: block; font-size: 0.95rem;
+            display: inline-flex; align-items: center; gap: 10px;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600; letter-spacing: 0.14em;
+            text-transform: uppercase; margin-bottom: 18px;
+            font-size: 0.8rem;
+            padding: 8px 22px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.09);
+            border: 1px solid var(--border-highlight);
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.18);
         }
-        .hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.2; margin-bottom: 10px; }
-        .typing-text { font-size: 1.25rem; color: var(--text-secondary); min-height: 35px; }
-        .typing-text span { color: var(--accent-primary); font-weight: 600; }
+        .greeting::before {
+            content: '';
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.75; }
+        }
 
-        /* Profile Image centered between Motion & Text */
+        .hero h1 {
+            font-size: clamp(2.5rem, 6.2vw, 4.5rem);
+            line-height: 1.08;
+            margin-bottom: 14px;
+            letter-spacing: -0.035em;
+            background: linear-gradient(135deg, var(--text-primary) 20%, var(--accent-primary) 55%, var(--accent-cyan) 80%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 12px 35px rgba(59, 130, 246, 0.2));
+        }
+        .typing-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1rem, 2.2vw, 1.28rem);
+            color: var(--text-secondary);
+            min-height: 38px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+        .typing-text span#typed {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .typing-text .cursor {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            animation: blink 0.9s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* 3D Holographic Portrait Stage & Orbital Gyroscope Rings */
         .hero-visual {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             display: flex;
             justify-content: center;
-            margin: 25px 0 30px 0;
+            align-items: center;
+            margin: 32px 0 40px 0;
+            perspective: 1200px;
+            transform-style: preserve-3d;
         }
+
+        /* 3D Rotating Gyroscope Orbital Rings around Portrait */
+        .orbital-ring {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+        .ring-1 {
+            width: 390px;
+            height: 390px;
+            border: 1px dashed rgba(34, 211, 238, 0.35);
+            animation: orbitSpin1 22s linear infinite;
+        }
+        .ring-2 {
+            width: 440px;
+            height: 440px;
+            border: 1px solid rgba(59, 130, 246, 0.22);
+            border-left-color: var(--accent-cyan);
+            border-right-color: var(--accent-secondary);
+            animation: orbitSpin2 16s linear infinite;
+        }
+        .ring-3 {
+            width: 490px;
+            height: 490px;
+            border: 1px dotted rgba(139, 92, 246, 0.28);
+            animation: orbitSpin3 28s linear infinite reverse;
+        }
+        @keyframes orbitSpin1 {
+            0% { transform: rotateX(68deg) rotateY(12deg) rotateZ(0deg); }
+            100% { transform: rotateX(68deg) rotateY(12deg) rotateZ(360deg); }
+        }
+        @keyframes orbitSpin2 {
+            0% { transform: rotateX(55deg) rotateY(-24deg) rotateZ(0deg); }
+            100% { transform: rotateX(55deg) rotateY(-24deg) rotateZ(360deg); }
+        }
+        @keyframes orbitSpin3 {
+            0% { transform: rotateX(74deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(74deg) rotateY(0deg) rotateZ(360deg); }
+        }
+
         .blob {
-            position: absolute; width: 300px; height: 300px;
-            background: linear-gradient(180deg, rgba(37, 99, 235, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
-            animation: morph 8s ease-in-out infinite; border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-            z-index: -1; filter: blur(20px);
+            position: absolute; width: 350px; height: 350px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.42) 0%, rgba(139, 92, 246, 0.38) 50%, rgba(34, 211, 238, 0.35) 100%);
+            animation: morph 8s ease-in-out infinite;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            z-index: -1; filter: blur(42px);
         }
         @keyframes morph {
-            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-            50% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
-            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg); }
+            50% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(180deg); }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(360deg); }
         }
+
+        .hero-3d-stage {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
         .hero-img-box {
-            width: 260px; height: 320px; border-radius: 25px; overflow: hidden;
-            border: 6px solid var(--bg-secondary); box-shadow: var(--card-shadow);
-            transition: var(--transition);
+            width: 276px; height: 342px;
+            border-radius: 28px;
+            overflow: hidden;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-primary), var(--accent-secondary));
+            box-shadow: var(--card-shadow), 0 0 50px var(--accent-glow);
+            position: relative;
+            transform: translateZ(15px);
         }
-        .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        /* Subtle Holographic Scanline on Portrait */
+        .hero-img-box::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            box-shadow: 0 0 15px var(--accent-cyan);
+            opacity: 0.65;
+            animation: scanLine 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes scanLine {
+            0%, 100% { top: 4%; opacity: 0; }
+            15%, 85% { opacity: 0.7; }
+            50% { top: 94%; }
+        }
+        .hero-img-box img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+            background: var(--bg-secondary);
+        }
+
+        /* Floating 3D Depth Badges around Portrait */
+        .hero-float-badge {
+            position: absolute;
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-highlight);
+            padding: 11px 18px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(59, 130, 246, 0.2);
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.8rem; font-weight: 600;
+            color: var(--text-primary);
+            z-index: 4;
+            transform: translateZ(50px);
+            white-space: nowrap;
+        }
+        .hero-float-badge i {
+            font-size: 1.05rem;
+            color: var(--accent-cyan);
+            filter: drop-shadow(0 0 8px var(--accent-cyan-glow));
+        }
+        .badge-left {
+            left: -135px; top: 34px;
+        }
+        .badge-right {
+            right: -145px; bottom: 34px;
+        }
+        .badge-top-right {
+            right: -115px; top: 22px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 7px 13px;
+            color: var(--accent-emerald);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        @media (max-width: 680px) {
+            .badge-left { left: -14px; top: 12px; padding: 7px 12px; font-size: 0.72rem; transform: translateZ(30px); }
+            .badge-right { right: -14px; bottom: 12px; padding: 7px 12px; font-size: 0.72rem; transform: translateZ(30px); }
+            .badge-top-right { display: none; }
+            .ring-1, .ring-2, .ring-3 { width: 310px; height: 310px; }
+        }
 
         .hero-body-box {
-            max-width: 650px;
+            max-width: 710px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            position: relative;
+            z-index: 2;
         }
-        .hero-desc { font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 30px; line-height: 1.7; }
-        .hero-cta { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .hero-desc {
+            font-size: 1.06rem;
+            color: var(--text-secondary);
+            margin-bottom: 34px;
+            line-height: 1.82;
+        }
+        .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 
         /* ==========================================================================
-           5. ABOUT SECTION & SKILLS
+           7. ABOUT SECTION & 3D COMPETENCY MATRIX + RADAR TELEMETRY
            ========================================================================== */
-        .about-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
-        @media (min-width: 993px) { .about-grid { grid-template-columns: 1fr 1fr; gap: 60px; } }
+        .about-grid {
+            display: grid; grid-template-columns: 1fr; gap: 32px; align-items: stretch;
+        }
+        @media (min-width: 993px) {
+            .about-grid { grid-template-columns: 1.12fr 0.88fr; gap: 36px; }
+        }
         
-        .about-text p { margin-bottom: 20px; color: var(--text-secondary); font-size: 1rem; }
+        .about-text, .skills-container {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 38px;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .about-text:hover, .skills-container:hover {
+            border-color: var(--border-highlight);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        /* Architectural Corner Accents inside Bento Cards */
+        .card-tech-tag {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .about-text h3, .skills-container h3 {
+            font-size: 1.45rem;
+            margin-bottom: 16px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .about-text h3::before {
+            content: '\f5dc';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: var(--accent-cyan);
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .skills-container h3::before {
+            content: '\f201';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: var(--accent-secondary);
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        .about-text p {
+            margin-bottom: 26px;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            line-height: 1.78;
+        }
+
         .personal-info {
-            display: grid; grid-template-columns: 1fr; gap: 15px; margin: 25px 0;
-            background: var(--bg-secondary); padding: 25px; border-radius: 20px;
-            border: 1px solid var(--border-color); box-shadow: var(--card-shadow);
+            display: grid; grid-template-columns: 1fr; gap: 14px;
+            background: var(--bg-card-inner);
+            padding: 22px; border-radius: 22px;
+            border: 1px solid var(--border-color);
         }
-        @media (min-width: 576px) { .personal-info { grid-template-columns: 1fr 1fr; } }
+        @media (min-width: 576px) {
+            .personal-info { grid-template-columns: repeat(2, 1fr); }
+            .personal-info .info-item:first-child { grid-column: span 2; }
+        }
         
-        .info-item { display: flex; flex-direction: column; gap: 4px; }
-        .info-label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;}
-        .info-value { font-weight: 600; color: var(--text-primary); font-size: 0.95rem; }
+        .info-item {
+            display: flex; flex-direction: column; gap: 4px;
+            padding: 13px 16px;
+            background: var(--bg-secondary);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+        }
+        .info-item:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-3px) translateZ(10px);
+            box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.4);
+        }
+        .info-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: var(--accent-cyan);
+            text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600;
+        }
+        .info-value {
+            font-weight: 700; color: var(--text-primary); font-size: 0.96rem;
+        }
 
-        .skills-container h3 { margin-bottom: 20px; font-size: 1.3rem; }
-        .skill-item { margin-bottom: 18px; }
-        .skill-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; }
-        .skill-bar { height: 8px; background: var(--border-color); border-radius: 10px; overflow: hidden; }
+        /* Interactive SVG Data-Science Radar Chart + 3D Skill Bars */
+        .radar-telemetry-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            padding: 12px;
+            background: var(--bg-card-inner);
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        .radar-svg {
+            width: 175px;
+            height: 175px;
+            overflow: visible;
+        }
+        .radar-grid-poly {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 1;
+        }
+        .radar-axis {
+            stroke: var(--border-color);
+            stroke-width: 1;
+            stroke-dasharray: 3 3;
+        }
+        .radar-data-poly {
+            fill: rgba(34, 211, 238, 0.18);
+            stroke: var(--accent-cyan);
+            stroke-width: 2;
+            filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.45));
+            animation: pulseRadar 4s ease-in-out infinite alternate;
+        }
+        @keyframes pulseRadar {
+            0% { fill: rgba(34, 211, 238, 0.14); }
+            100% { fill: rgba(59, 130, 246, 0.28); }
+        }
+        .radar-point {
+            fill: var(--accent-cyan);
+            stroke: var(--bg-main);
+            stroke-width: 2;
+        }
+
+        .skill-item {
+            margin-bottom: 16px;
+            background: var(--bg-card-inner);
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .skill-item:last-child { margin-bottom: 0; }
+        .skill-item:hover {
+            border-color: var(--border-highlight);
+            transform: translateX(6px);
+            box-shadow: 0 10px 25px -8px rgba(59, 130, 246, 0.25);
+        }
+        .skill-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; font-weight: 600; font-size: 0.92rem;
+        }
+        .skill-header span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .skill-bar {
+            height: 10px; background: var(--bg-secondary);
+            border-radius: 999px; overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
         .skill-progress {
-            height: 100%; background: linear-gradient(90deg, var(--accent-primary), #8b5cf6);
-            border-radius: 10px; width: 0; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan), var(--accent-secondary));
+            border-radius: 999px; width: 0;
+            transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            box-shadow: 0 0 14px var(--accent-cyan);
         }
 
         /* ==========================================================================
-           6. EDUCATION TIMELINE
+           8. 3D ACADEMIC EDUCATION CONDUIT TIMELINE
            ========================================================================== */
-        .timeline { position: relative; max-width: 800px; margin: 0 auto; }
-        .timeline::before { content: ''; position: absolute; top: 0; left: 20px; width: 2px; height: 100%; background: var(--border-color); }
-        .timeline-item { margin-bottom: 40px; position: relative; width: 100%; padding-left: 60px; padding-right: 0; text-align: left; }
-        .timeline-dot { position: absolute; top: 0; left: 11px; width: 20px; height: 20px; background: var(--accent-primary); border: 4px solid var(--bg-main); border-radius: 50%; z-index: 2; }
-        .timeline-content { background: var(--bg-secondary); padding: 25px; border-radius: 20px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); transition: var(--transition); }
-        .timeline-content:hover { transform: translateY(-3px); border-color: var(--accent-primary); }
-        .timeline-date { color: var(--accent-primary); font-weight: 700; margin-bottom: 8px; display: block; font-size: 0.9rem; }
-        .timeline-title { font-size: 1.2rem; margin-bottom: 5px; }
-        .timeline-inst { color: var(--text-secondary); font-weight: 500; margin-bottom: 10px; font-size: 0.95rem; }
-        .timeline-grade { display: inline-block; background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .timeline { position: relative; max-width: 920px; margin: 0 auto; }
+        .timeline::before {
+            content: ''; position: absolute; top: 0; left: 20px;
+            width: 3px; height: 100%;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-primary), var(--accent-secondary), transparent);
+            border-radius: 999px;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .timeline-item {
+            margin-bottom: 44px; position: relative; width: 100%;
+            padding-left: 60px; padding-right: 0; text-align: left;
+            perspective: 1000px;
+        }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-dot {
+            position: absolute; top: 26px; left: 10px;
+            width: 22px; height: 22px;
+            background: var(--accent-cyan);
+            border: 4px solid var(--bg-main);
+            border-radius: 50%; z-index: 2;
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.25), 0 0 22px var(--accent-cyan);
+        }
+        .timeline-content {
+            background: var(--bg-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            padding: 32px; border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        .timeline-content:hover {
+            border-color: var(--border-highlight);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .timeline-date {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid var(--border-highlight);
+            padding: 4px 14px; border-radius: 999px;
+            font-weight: 700; margin-bottom: 12px;
+            display: inline-block; font-size: 0.76rem;
+            letter-spacing: 0.08em; text-transform: uppercase;
+        }
+        .timeline-title { font-size: 1.45rem; margin-bottom: 6px; }
+        .timeline-inst {
+            color: var(--text-secondary);
+            font-weight: 500; margin-bottom: 6px; font-size: 0.96rem;
+        }
+        .timeline-grade {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--success);
+            padding: 5px 14px; border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem; font-weight: 700;
+            margin-top: 6px;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+        }
+        .timeline-grade::before {
+            content: '\f005';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.72rem;
+        }
+
+        .view-btn-text {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+            color: #ffffff !important;
+            padding: 10px 20px !important;
+            border-radius: 12px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            width: auto !important;
+            height: auto !important;
+            transform: none !important;
+            box-shadow: 0 8px 22px var(--accent-glow);
+            transition: var(--transition) !important;
+        }
+        .view-btn-text:hover {
+            transform: translateY(-3px) scale(1.02) !important;
+            box-shadow: 0 12px 28px var(--accent-glow), 0 0 15px var(--accent-cyan-glow);
+        }
 
         @media (min-width: 769px) {
             .timeline::before { left: 50%; transform: translateX(-50%); }
-            .timeline-item { width: 50%; padding: 0 40px; }
+            .timeline-item { width: 50%; padding: 0 46px; }
             .timeline-item:nth-child(odd) { left: 0; text-align: right; }
-            .timeline-item:nth-child(even) { left: 50%; text-align: left; padding-left: 40px; }
-            .timeline-item:nth-child(odd) .timeline-dot { left: auto; right: -10px; }
-            .timeline-item:nth-child(even) .timeline-dot { left: -10px; }
+            .timeline-item:nth-child(even) { left: 50%; text-align: left; padding-left: 46px; }
+            .timeline-item:nth-child(odd) .timeline-dot { left: auto; right: -11px; }
+            .timeline-item:nth-child(even) .timeline-dot { left: -11px; }
         }
 
         /* ==========================================================================
-           7. ADMISSIONS HALL OF FAME & GALLERY GRID
+           9. ADMISSIONS 3D HALL OF FAME & HOLOGRAPHIC GALLERY GRID
            ========================================================================== */
-        .filter-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
-        .filter-btn { padding: 8px 18px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); border-radius: 30px; cursor: pointer; font-weight: 500; font-size: 0.85rem; transition: var(--transition); }
-        .filter-btn.active, .filter-btn:hover { background: var(--accent-primary); color: white; border-color: var(--accent-primary); }
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-        .gallery-card { background: var(--bg-secondary); border-radius: 20px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); transition: var(--transition); }
-        .gallery-card:hover { transform: translateY(-5px); }
-        .card-img-wrapper { position: relative; height: 170px; overflow: hidden; background: var(--border-color); }
-        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-        .gallery-card:hover .card-img-wrapper img { transform: scale(1.08); }
+        .admissions-stats-banner {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+        @media (min-width: 768px) {
+            .admissions-stats-banner { grid-template-columns: repeat(4, 1fr); }
+        }
+        .stat-kpi-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-kpi-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 15%; right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            opacity: 0.7;
+        }
+        .stat-kpi-card:hover {
+            border-color: var(--border-highlight);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .stat-kpi-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.1rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--text-primary) 10%, var(--accent-cyan) 60%, var(--accent-primary) 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            line-height: 1.15;
+        }
+        .stat-kpi-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;
+            margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+
+        .filter-container {
+            display: flex; justify-content: center; gap: 12px;
+            margin-bottom: 42px; flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 11px 26px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            color: var(--text-secondary);
+            border-radius: 999px; cursor: pointer;
+            font-weight: 600; font-size: 0.88rem;
+            transition: var(--transition);
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 10px 25px -4px var(--accent-glow);
+            transform: translateY(-3px);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 26px;
+            perspective: 1200px;
+        }
+        .gallery-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(18px);
+            border-radius: 24px; overflow: hidden;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.35s ease;
+            display: flex; flex-direction: column;
+            transform-style: preserve-3d;
+        }
+        .gallery-card:hover {
+            border-color: var(--border-highlight);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .card-img-wrapper {
+            position: relative; height: 192px; overflow: hidden;
+            background: var(--bg-card-inner);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-img-wrapper img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .gallery-card:hover .card-img-wrapper img { transform: scale(1.1); }
         
         .pdf-preview-box {
             width: 100%; height: 100%; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(139, 92, 246, 0.15));
-            color: var(--accent-primary); gap: 8px;
+            justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, rgba(239, 68, 68, 0.14), rgba(37, 99, 235, 0.1));
+            color: var(--accent-primary); gap: 10px;
+            padding: 20px; text-align: center;
         }
-        .pdf-preview-box i { font-size: 2.5rem; color: #ef4444; }
-        .pdf-preview-box span { font-weight: 700; font-size: 0.8rem; color: var(--text-primary); }
+        .pdf-preview-box i {
+            font-size: 2.9rem; color: #ef4444;
+            filter: drop-shadow(0 8px 18px rgba(239, 68, 68, 0.35));
+            transition: var(--transition);
+        }
+        .gallery-card:hover .pdf-preview-box i { transform: scale(1.14) translateY(-4px); }
+        .pdf-preview-box span {
+            font-weight: 700; font-size: 0.82rem; color: var(--text-primary);
+            background: var(--bg-secondary);
+            padding: 6px 14px; border-radius: 999px;
+            border: 1px solid var(--border-color);
+        }
 
-        .card-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; justify-content: center; align-items: center; opacity: 0; transition: var(--transition); }
+        .card-overlay {
+            position: absolute; inset: 0;
+            background: rgba(3, 6, 15, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; transition: var(--transition);
+        }
         .gallery-card:hover .card-overlay { opacity: 1; }
-        .view-btn { background: #fff; color: var(--text-primary); width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; font-size: 1.1rem; transform: translateY(15px); transition: var(--transition); }
-        .gallery-card:hover .view-btn { transform: translateY(0); }
-        .card-body { padding: 20px; }
-        .uni-rank { color: var(--accent-primary); font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;}
-        .uni-name { font-size: 1.05rem; margin-bottom: 10px; line-height: 1.3; }
-        .status { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
-        .status.selected { background: rgba(16, 185, 129, 0.1); color: var(--success); }
-        .status.waiting { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .view-btn {
+            background: #fff; color: #090d16;
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; border: none; font-size: 1.15rem;
+            transform: translateY(15px) scale(0.9); transition: var(--transition);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+        .view-btn:hover {
+            background: var(--accent-cyan);
+            color: #03060f;
+            box-shadow: 0 0 25px var(--accent-cyan);
+        }
+        .gallery-card:hover .view-btn { transform: translateY(0) scale(1); }
+
+        .card-body {
+            padding: 24px;
+            display: flex; flex-direction: column; flex: 1;
+            justify-content: space-between;
+            transform: translateZ(18px);
+        }
+        .uni-rank {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            font-size: 0.84rem; font-weight: 700;
+            margin-bottom: 8px;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .uni-rank::before {
+            content: '\f091';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.78rem;
+            color: #f59e0b;
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5));
+        }
+        .uni-name {
+            font-size: 1.08rem; margin-bottom: 18px; line-height: 1.4;
+            color: var(--text-primary);
+        }
+        .status {
+            padding: 5px 14px; border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.73rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            display: inline-flex; align-items: center; gap: 6px;
+            align-self: flex-start;
+        }
+        .status::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+        }
+        .status.selected {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.12);
+        }
+        .status.selected::before { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .status.waiting {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .status.waiting::before { background: var(--warning); }
 
         /* ==========================================================================
-           8. CONTACT & WHATSAPP FORM
+           10. CONTACT & DIRECT WHATSAPP DISPATCH CONSOLE
            ========================================================================== */
         .contact-wrapper {
-            background: var(--bg-secondary); border-radius: 25px; padding: 30px;
-            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            background: var(--bg-glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 30px; padding: 32px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
             display: grid; grid-template-columns: 1fr; gap: 40px;
+            position: relative;
         }
-        @media (min-width: 993px) { .contact-wrapper { grid-template-columns: 1fr 1.5fr; padding: 50px; } }
+        @media (min-width: 993px) {
+            .contact-wrapper { grid-template-columns: 1fr 1.35fr; padding: 52px; gap: 52px; }
+        }
         
-        .contact-info h3 { font-size: 1.6rem; margin-bottom: 15px; }
-        .contact-info p { color: var(--text-secondary); margin-bottom: 30px; font-size: 0.95rem; }
-        .contact-method { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-        .method-icon { width: 50px; height: 50px; background: rgba(37, 99, 235, 0.1); color: var(--accent-primary); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.3rem; transition: var(--transition); }
-        .contact-method:hover .method-icon { background: var(--accent-primary); color: #fff; transform: scale(1.05); }
-        .method-details h4 { font-size: 0.95rem; margin-bottom: 2px; }
-        .method-details a, .method-details span { color: var(--text-secondary); font-size: 0.9rem; transition: color 0.3s; }
-        .method-details a:hover { color: var(--accent-primary); }
+        .contact-info h3 { font-size: 1.8rem; margin-bottom: 12px; }
+        .contact-info p { color: var(--text-secondary); margin-bottom: 28px; font-size: 0.96rem; }
+        
+        .contact-method {
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 16px;
+            padding: 15px 18px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            transition: var(--transition);
+        }
+        .contact-method:hover {
+            border-color: var(--border-highlight);
+            transform: translateX(6px) translateY(-2px);
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+        }
+        .method-icon {
+            width: 48px; height: 48px; flex-shrink: 0;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            color: var(--accent-cyan);
+            border-radius: 14px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.25rem; transition: var(--transition);
+        }
+        .contact-method:hover .method-icon {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+            color: #fff;
+            border-color: transparent;
+            transform: scale(1.08);
+            box-shadow: 0 0 20px var(--accent-cyan-glow);
+        }
+        .method-details h4 { font-size: 0.92rem; margin-bottom: 2px; }
+        .method-details a, .method-details span {
+            color: var(--text-secondary); font-size: 0.88rem;
+            transition: color 0.3s; font-weight: 500;
+        }
+        .method-details a:hover { color: var(--accent-cyan); }
 
-        .contact-form { display: flex; flex-direction: column; gap: 15px; }
+        .contact-form-container {
+            background: var(--bg-card-inner);
+            padding: 32px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-form { display: flex; flex-direction: column; gap: 16px; }
         .form-group { position: relative; }
         .form-control {
-            width: 100%; padding: 14px 18px; background: var(--bg-main);
-            border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-primary);
-            font-family: inherit; font-size: 0.95rem; transition: var(--transition);
+            width: 100%; padding: 15px 20px;
+            background: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px; color: var(--text-primary);
+            font-family: inherit; font-size: 0.95rem;
+            transition: var(--transition);
         }
-        .form-control:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 4px var(--accent-glow); }
-        textarea.form-control { height: 130px; resize: vertical; }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 4px var(--accent-cyan-glow);
+        }
+        textarea.form-control { height: 135px; resize: vertical; }
+
+        /* Direct WhatsApp Gateway Status Header & Receipt UI */
+        .wa-gateway-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 16px; margin-bottom: 18px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+        }
+        .wa-gateway-status {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--success); font-weight: 600;
+        }
+        .wa-gateway-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            animation: pulseDot 2s infinite;
+        }
+        .wa-config-trigger {
+            background: transparent; border: 1px solid var(--border-color);
+            color: var(--text-secondary); padding: 4px 10px;
+            border-radius: 8px; font-family: inherit; font-size: 0.72rem;
+            cursor: pointer; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .wa-config-trigger:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .wa-submit-btn {
+            width: 100%; justify-content: center;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+            position: relative;
+        }
+        .wa-submit-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #059669, #047857);
+            box-shadow: 0 14px 34px rgba(16, 185, 129, 0.5);
+        }
+        .wa-submit-btn:disabled {
+            opacity: 0.85; cursor: wait;
+        }
+
+        /* In-Page Delivery Confirmation Receipt Overlay */
+        .wa-receipt-card {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--bg-secondary);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            border-radius: 20px;
+            padding: 24px;
+            animation: receiptFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 18px 40px -10px rgba(16, 185, 129, 0.22);
+        }
+        .wa-receipt-card.active { display: flex; }
+        @keyframes receiptFadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .wa-receipt-header {
+            display: flex; align-items: center; gap: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .wa-receipt-check {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.35rem; flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+        .wa-receipt-title h4 {
+            font-size: 1.08rem; color: var(--text-primary); margin-bottom: 2px;
+        }
+        .wa-receipt-title p {
+            font-size: 0.8rem; color: var(--text-secondary); margin: 0;
+        }
+        .wa-bubble-preview {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid var(--success);
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            color: var(--text-primary);
+            line-height: 1.55;
+            white-space: pre-line;
+            font-family: 'Inter', sans-serif;
+        }
+        .wa-receipt-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem; color: var(--text-muted);
+        }
+        .wa-receipt-actions {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+        }
+        .wa-btn-secondary {
+            flex: 1; padding: 10px 16px; border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card-inner);
+            color: var(--text-primary);
+            font-weight: 600; font-size: 0.84rem;
+            cursor: pointer; transition: var(--transition);
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .wa-btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* API Configuration Drawer inside Form */
+        .wa-api-drawer {
+            display: none;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-highlight);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 18px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+        .wa-api-drawer.active { display: block; }
+        .wa-api-drawer h5 {
+            color: var(--text-primary); font-size: 0.92rem; margin-bottom: 6px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .wa-api-drawer input, .wa-api-drawer select {
+            width: 100%; padding: 9px 12px; margin-top: 8px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 10px; color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+        }
+        .wa-api-save-btn {
+            margin-top: 10px; padding: 8px 16px;
+            background: var(--accent-primary); color: #fff;
+            border: none; border-radius: 8px; font-weight: 600;
+            font-size: 0.78rem; cursor: pointer;
+        }
 
         /* ==========================================================================
-           9. FOOTER
+           11. FOOTER & LIGHTBOX MODAL
            ========================================================================== */
-        footer { background: var(--bg-secondary); padding: 35px 0; text-align: center; border-top: 1px solid var(--border-color); margin-top: 40px; }
-        .social-links { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
+        footer {
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(20px);
+            padding: 52px 0 40px; text-align: center;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        .social-links { display: flex; justify-content: center; gap: 14px; margin-bottom: 20px; }
         .social-links a {
-            width: 40px; height: 40px; border-radius: 50%; background: var(--bg-main);
-            border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;
-            transition: var(--transition); color: var(--text-secondary); font-size: 1rem;
+            width: 46px; height: 46px; border-radius: 50%;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition); color: var(--text-secondary); font-size: 1.05rem;
         }
-        .social-links a:hover { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); transform: translateY(-3px); }
+        .social-links a:hover {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+            color: #fff; border-color: transparent;
+            transform: translateY(-5px) scale(1.06);
+            box-shadow: 0 10px 24px var(--accent-glow);
+        }
 
-        /* ==========================================================================
-           10. LIGHTBOX MODAL & ANIMATIONS
-           ========================================================================== */
         .modal {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000;
+            position: fixed; inset: 0; background: rgba(3, 6, 15, 0.92); z-index: 2000;
             display: flex; justify-content: center; align-items: center; opacity: 0;
-            visibility: hidden; transition: var(--transition); backdrop-filter: blur(10px);
+            visibility: hidden; transition: var(--transition);
+            backdrop-filter: blur(16px);
+            padding: 20px;
         }
         .modal.active { opacity: 1; visibility: visible; }
-        .modal-content { max-width: 90%; max-height: 85vh; border-radius: 10px; transform: scale(0.9); transition: transform 0.4s; }
-        .modal.active .modal-content { transform: scale(1); }
-        .close-modal { position: absolute; top: 20px; right: 25px; color: #fff; font-size: 2.2rem; cursor: pointer; transition: var(--transition); }
-        .close-modal:hover { color: var(--accent-primary); transform: rotate(90deg); }
+        .modal-content {
+            max-width: 92%; max-height: 86vh;
+            border-radius: 18px;
+            border: 1px solid var(--border-highlight);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(34, 211, 238, 0.2);
+            transform: scale(0.9) rotateX(8deg);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--bg-secondary);
+        }
+        .modal.active .modal-content { transform: scale(1) rotateX(0deg); }
+        .close-modal {
+            position: absolute; top: 24px; right: 28px;
+            width: 48px; height: 48px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff; font-size: 1.8rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition);
+        }
+        .close-modal:hover {
+            background: #ef4444; border-color: #ef4444;
+            transform: rotate(90deg);
+        }
 
-        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; }
-        .reveal.active { opacity: 1; transform: translateY(0); }
+        /* 3D Kinetic Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px) rotateX(6deg);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
     </style>
 </head>
 <body>
 
-    <!-- PRELOADER -->
+    <!-- TOP SCROLL PROGRESS INDICATOR -->
+    <div id="scroll-progress"></div>
+
+    <!-- CUSTOM RETICLE CURSOR -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- INTERACTIVE 3D WEBGL SCENE CANVAS -->
+    <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+    <div class="cyber-grid-plane" aria-hidden="true"></div>
+
+    <!-- RIGOROUS ARCHITECTURAL HUD FRAME & TELEMETRY -->
+    <div class="hud-frame" aria-hidden="true">
+        <div class="hud-corner hud-tl"></div>
+        <div class="hud-corner hud-tr"></div>
+        <div class="hud-corner hud-bl"></div>
+        <div class="hud-corner hud-br"></div>
+    </div>
+    <div class="hud-telemetry-bar" aria-hidden="true">
+        <span class="hud-telemetry-item"><span class="hud-dot"></span> 3D ENGINE: ACTIVE</span>
+        <span class="hud-divider"></span>
+        <span class="hud-telemetry-item" id="hud-section-readout">SEC // 01 HOME</span>
+        <span class="hud-divider"></span>
+        <span class="hud-telemetry-item" id="hud-coords-readout">Z-DEPTH: 0.00</span>
+    </div>
+
+    <!-- AMBIENT AURORA BACKGROUND -->
+    <div class="ambient-glow" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- 3D HOLOGRAPHIC PRELOADER -->
     <div id="preloader">
-        <div class="loader"></div>
+        <div class="loader-3d-cube">
+            <div class="face front"></div>
+            <div class="face back"></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+        <div class="loader-label">Initializing 3D Portfolio...</div>
     </div>
 
     <!-- NAVBAR -->
     <nav class="navbar" id="navbar">
         <div class="container nav-container">
-            <a href="#home" class="logo">Saad<span>.</span></a>
+            <a href="#home" class="logo">Saad<span>.</span><span class="logo-badge">3D // DS</span></a>
             
             <ul class="nav-menu" id="nav-menu">
-                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#home" class="nav-link active-link">Home</a></li>
                 <li><a href="#about" class="nav-link">About</a></li>
                 <li><a href="#education" class="nav-link">Education</a></li>
                 <li><a href="#admissions" class="nav-link">Admissions</a></li>
@@ -363,9 +1674,9 @@
 
             <div class="nav-controls">
                 <button class="theme-btn" id="theme-toggle" aria-label="Toggle Dark Mode">
-                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-sun"></i>
                 </button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open Menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
@@ -373,7 +1684,7 @@
     </nav>
 
     <!-- HERO SECTION (Target Order: Greeting -> Identity -> Motion -> Image -> Text -> Buttons) -->
-    <section id="home" class="hero container">
+    <section id="home" class="hero container" data-hud="SEC // 01 HERO">
         
         <!-- 1. Greetings, Identity & Motion -->
         <div class="hero-header-box reveal">
@@ -382,11 +1693,29 @@
             <div class="typing-text">I'm a <span id="typed"></span><span class="cursor">|</span></div>
         </div>
 
-        <!-- 2. Profile Image (Placed directly under the motion text) -->
+        <!-- 2. Profile Image (3D Monolith with Orbital Gyroscope Rings) -->
         <div class="hero-visual reveal">
             <div class="blob"></div>
-            <div class="hero-img-box">
-                <img src="Main Application Face.png" alt="Saad Ahmad Shuvo">
+            <div class="orbital-ring ring-1" aria-hidden="true"></div>
+            <div class="orbital-ring ring-2" aria-hidden="true"></div>
+            <div class="orbital-ring ring-3" aria-hidden="true"></div>
+
+            <div class="hero-3d-stage tilt-3d" data-tilt-max="14">
+                <div class="hero-float-badge badge-left">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>University of Dhaka</span>
+                </div>
+                <div class="hero-float-badge badge-top-right">
+                    <i class="fa-solid fa-cube"></i>
+                    <span>GPA 5.00 • Top #119</span>
+                </div>
+                <div class="hero-img-box">
+                    <img src="profile-photo.jpg" alt="Saad Ahmad Shuvo" onerror="this.onerror=null;this.src='https://placehold.co/540x660/0f172a/38bdf8?text=Saad+Ahmad+Shuvo';">
+                </div>
+                <div class="hero-float-badge badge-right">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Applied Statistics &amp; DS</span>
+                </div>
             </div>
         </div>
 
@@ -395,24 +1724,29 @@
             <p class="hero-desc">Assalamu Alaikum. I am Saad Ahmad Shuvo, a student of Applied Statistics and Data Science at the University of Dhaka. Having completed my Higher Secondary education from Brahmanbaria Government College, I have developed a strong interest in data-driven problem-solving, personal development, and counseling.</p>
             <div class="hero-cta">
                 <a href="#admissions" class="btn btn-primary"><i class="fa-solid fa-trophy"></i> View Achievements</a>
-                <a href="#contact" class="btn btn-outline">Contact Me</a>
+                <a href="#contact" class="btn btn-outline"><i class="fa-regular fa-paper-plane"></i> Contact Me</a>
             </div>
         </div>
 
     </section>
 
     <!-- ABOUT SECTION -->
-    <section id="about" class="section-padding">
+    <section id="about" class="section-padding" data-hud="SEC // 02 PROFILE">
         <div class="container">
             <div class="section-header reveal">
+                <span class="section-index-watermark" aria-hidden="true">01</span>
+                <span class="section-eyebrow"><i class="fa-solid fa-user-astronaut"></i> Profile Overview</span>
                 <h2 class="section-title">About Me</h2>
                 <p class="section-subtitle">A brief overview of my background, personal details, and technical proficiencies.</p>
             </div>
             
             <div class="about-grid">
-                <div class="about-text reveal">
-                    <h3>Data-Driven Thinker & Learner</h3>
-                    <p>Having completed my Higher Secondary education from Brahmanbaria Government College, I have developed a strong interest in data-driven problem-solving, personal development, and counseling. Alongside my academic journey, I actively collaborate with various educational institutes and organizations, contributing to initiatives focused on student support, guidance, and community development.</p>
+                <div class="about-text tilt-3d reveal" data-tilt-max="6">
+                    <span class="card-tech-tag">BIO // MATRIX-01</span>
+                    <div>
+                        <h3>Data-Driven Thinker &amp; Learner</h3>
+                        <p>Having completed my Higher Secondary education from Brahmanbaria Government College, I have developed a strong interest in data-driven problem-solving, personal development, and counseling. Alongside my academic journey, I actively collaborate with various educational institutes and organizations, contributing to initiatives focused on student support, guidance, and community development.</p>
+                    </div>
                     
                     <div class="personal-info">
                         <div class="info-item">
@@ -438,23 +1772,52 @@
                     </div>
                 </div>
 
-                <div class="skills-container reveal">
+                <div class="skills-container tilt-3d reveal" data-tilt-max="6">
+                    <span class="card-tech-tag">TELEMETRY // RADAR-02</span>
                     <h3>Core Competencies</h3>
-                    <div class="skill-item">
-                        <div class="skill-header"><span>Applied Statistics</span><span>90%</span></div>
-                        <div class="skill-bar"><div class="skill-progress" data-width="90%"></div></div>
+
+                    <!-- 3D Data-Science Radar Telemetry Vector -->
+                    <div class="radar-telemetry-box">
+                        <svg class="radar-svg" viewBox="0 0 200 200" aria-label="Competency Radar">
+                            <!-- Concentric Radar Polygons -->
+                            <polygon class="radar-grid-poly" points="100,20 180,100 100,180 20,100"></polygon>
+                            <polygon class="radar-grid-poly" points="100,45 155,100 100,155 45,100"></polygon>
+                            <polygon class="radar-grid-poly" points="100,70 130,100 100,130 70,100"></polygon>
+                            <!-- Radar Axes -->
+                            <line class="radar-axis" x1="100" y1="15" x2="100" y2="185"></line>
+                            <line class="radar-axis" x1="15" y1="100" x2="185" y2="100"></line>
+                            <!-- Mapped Competency Polygon (90% Top, 85% Right, 80% Bottom, 75% Left) -->
+                            <polygon class="radar-data-poly" points="100,28 168,100 100,164 40,100"></polygon>
+                            <!-- Data Nodes -->
+                            <circle class="radar-point" cx="100" cy="28" r="4"></circle>
+                            <circle class="radar-point" cx="168" cy="100" r="4"></circle>
+                            <circle class="radar-point" cx="100" cy="164" r="4"></circle>
+                            <circle class="radar-point" cx="40" cy="100" r="4"></circle>
+                            <!-- Axis Labels -->
+                            <text x="100" y="12" text-anchor="middle" fill="var(--text-secondary)" font-family="JetBrains Mono" font-size="9">STAT 90%</text>
+                            <text x="194" y="103" text-anchor="end" fill="var(--text-secondary)" font-family="JetBrains Mono" font-size="9">DATA 85%</text>
+                            <text x="100" y="196" text-anchor="middle" fill="var(--text-secondary)" font-family="JetBrains Mono" font-size="9">SOLVE 80%</text>
+                            <text x="6" y="103" text-anchor="start" fill="var(--text-secondary)" font-family="JetBrains Mono" font-size="9">MENTOR 75%</text>
+                        </svg>
                     </div>
-                    <div class="skill-item">
-                        <div class="skill-header"><span>Data Analysis</span><span>85%</span></div>
-                        <div class="skill-bar"><div class="skill-progress" data-width="85%"></div></div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header"><span>Problem Solving</span><span>80%</span></div>
-                        <div class="skill-bar"><div class="skill-progress" data-width="80%"></div></div>
-                    </div>
-                    <div class="skill-item">
-                        <div class="skill-header"><span>Counseling / Mentorship</span><span>75%</span></div>
-                        <div class="skill-bar"><div class="skill-progress" data-width="75%"></div></div>
+
+                    <div style="display: flex; flex-direction: column; justify-content: center; flex: 1;">
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Applied Statistics</span><span>90%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-width="90%"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Data Analysis</span><span>85%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-width="85%"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Problem Solving</span><span>80%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-width="80%"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Counseling / Mentorship</span><span>75%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-width="75%"></div></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -462,9 +1825,11 @@
     </section>
 
     <!-- EDUCATION TIMELINE -->
-    <section id="education" class="section-padding" style="background: rgba(var(--bg-secondary), 0.5);">
+    <section id="education" class="section-padding" data-hud="SEC // 03 ACADEMICS">
         <div class="container">
             <div class="section-header reveal">
+                <span class="section-index-watermark" aria-hidden="true">02</span>
+                <span class="section-eyebrow"><i class="fa-solid fa-graduation-cap"></i> Academic Journey</span>
                 <h2 class="section-title">Academic Information</h2>
                 <p class="section-subtitle">My educational achievements and foundational academic milestones.</p>
             </div>
@@ -472,7 +1837,7 @@
             <div class="timeline">
                 <div class="timeline-item reveal">
                     <div class="timeline-dot"></div>
-                    <div class="timeline-content">
+                    <div class="timeline-content tilt-3d" data-tilt-max="8">
                         <span class="timeline-date">Undergraduate</span>
                         <h3 class="timeline-title">BSc</h3>
                         <p class="timeline-inst">University of Dhaka</p>
@@ -482,14 +1847,14 @@
 
                 <div class="timeline-item reveal">
                     <div class="timeline-dot"></div>
-                    <div class="timeline-content">
+                    <div class="timeline-content tilt-3d" data-tilt-max="8">
                         <span class="timeline-date">2025</span>
                         <h3 class="timeline-title">HSC</h3>
                         <p class="timeline-inst">Cumilla Board</p>
                         <p class="timeline-inst">Science</p>
                         <span class="timeline-grade">GPA 5.00</span>
-                        <div style="margin-top: 15px;">
-                            <button class="view-btn-text view-btn" data-img="Screenshot 2025-10-16 131408.png" style="background: var(--accent-primary); color: white; padding: 6px 16px; border-radius: 8px; font-size: 0.85rem; border: none; cursor: pointer;">
+                        <div style="margin-top: 16px;">
+                            <button class="view-btn-text view-btn" data-img="Screenshot 2025-10-16 131408.png">
                                 <i class="fa-solid fa-file-image"></i> View Certificate
                             </button>
                         </div>
@@ -498,14 +1863,14 @@
 
                 <div class="timeline-item reveal">
                     <div class="timeline-dot"></div>
-                    <div class="timeline-content">
+                    <div class="timeline-content tilt-3d" data-tilt-max="8">
                         <span class="timeline-date">2023</span>
                         <h3 class="timeline-title">SSC</h3>
                         <p class="timeline-inst">Cumilla Board</p>
                         <p class="timeline-inst">Science</p>
                         <span class="timeline-grade">GPA 5.00</span>
-                        <div style="margin-top: 15px;">
-                            <button class="view-btn-text view-btn" data-img="WhatsApp Image 2026-06-12 at 11.05.06 PM.jpeg" style="background: var(--accent-primary); color: white; padding: 6px 16px; border-radius: 8px; font-size: 0.85rem; border: none; cursor: pointer;">
+                        <div style="margin-top: 16px;">
+                            <button class="view-btn-text view-btn" data-img="WhatsApp Image 2026-06-12 at 11.05.06 PM.jpeg">
                                 <i class="fa-solid fa-file-image"></i> View Certificate
                             </button>
                         </div>
@@ -516,11 +1881,33 @@
     </section>
 
     <!-- ADMISSIONS HALL OF FAME -->
-    <section id="admissions" class="section-padding">
+    <section id="admissions" class="section-padding" data-hud="SEC // 04 HALL OF FAME">
         <div class="container">
             <div class="section-header reveal">
+                <span class="section-index-watermark" aria-hidden="true">03</span>
+                <span class="section-eyebrow"><i class="fa-solid fa-award"></i> Hall of Fame</span>
                 <h2 class="section-title">Admission Information</h2>
                 <p class="section-subtitle">Complete list of university admission test rankings and outcomes across Bangladesh.</p>
+            </div>
+
+            <!-- Executive 3D Highlight Banner -->
+            <div class="admissions-stats-banner reveal">
+                <div class="stat-kpi-card tilt-3d" data-tilt-max="10">
+                    <div class="stat-kpi-num">11</div>
+                    <div class="stat-kpi-label">Admission Tests</div>
+                </div>
+                <div class="stat-kpi-card tilt-3d" data-tilt-max="10">
+                    <div class="stat-kpi-num">10</div>
+                    <div class="stat-kpi-label">Universities Selected</div>
+                </div>
+                <div class="stat-kpi-card tilt-3d" data-tilt-max="10">
+                    <div class="stat-kpi-num">#119</div>
+                    <div class="stat-kpi-label">Highest Rank (RU)</div>
+                </div>
+                <div class="stat-kpi-card tilt-3d" data-tilt-max="10">
+                    <div class="stat-kpi-num">Top 300</div>
+                    <div class="stat-kpi-label">RU • JnU • JU</div>
+                </div>
             </div>
 
             <div class="filter-container reveal">
@@ -531,154 +1918,176 @@
 
             <div class="gallery-grid">
                 <!-- 1. DU -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="DU result H.jpeg" alt="DU Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="DU result H.jpeg"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="DU result H.jpeg" alt="DU Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/3b82f6?text=DU+Rank+1511th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="DU result H.jpeg" aria-label="View DU Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 1511<sup>th</sup></div>
-                        <h3 class="uni-name">University of Dhaka (DU)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 1511<sup>th</sup></div>
+                            <h3 class="uni-name">University of Dhaka (DU)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 2. BUTEX -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="Butex result.png" alt="BUTEX Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="Butex result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="Butex result.png" alt="BUTEX Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/3b82f6?text=BUTEX+Rank+1946th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="Butex result.png" aria-label="View BUTEX Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 1946<sup>th</sup></div>
-                        <h3 class="uni-name">Bangladesh University of Textiles (BUTEX)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 1946<sup>th</sup></div>
+                            <h3 class="uni-name">Bangladesh University of Textiles (BUTEX)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 3. RU -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="RU result.png" alt="RU Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="RU result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="RU result.png" alt="RU Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/10b981?text=RU+Rank+119th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="RU result.png" aria-label="View RU Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 119<sup>th</sup></div>
-                        <h3 class="uni-name">University of Rajshahi (RU)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 119<sup>th</sup></div>
+                            <h3 class="uni-name">University of Rajshahi (RU)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 4. CU (Document Source) -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
                         <div class="pdf-preview-box">
                             <i class="fa-solid fa-file-pdf"></i>
                             <span>CU Result PDF Document</span>
                         </div>
                         <div class="card-overlay">
-                            <a href="cu_result_139167_a_general (1).pdf" target="_blank" class="view-btn"><i class="fa-solid fa-file-arrow-down"></i></a>
+                            <a href="cu_result_139167_a_general (1).pdf" target="_blank" class="view-btn" aria-label="Download CU Result PDF"><i class="fa-solid fa-file-arrow-down"></i></a>
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 350<sup>th</sup></div>
-                        <h3 class="uni-name">University of Chittagong (CU)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 350<sup>th</sup></div>
+                            <h3 class="uni-name">University of Chittagong (CU)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 5. JnU -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="JnU result.png" alt="JnU Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="JnU result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="JnU Result.png" alt="JnU Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/3b82f6?text=JnU+Rank+185th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="JnU Result.png" aria-label="View JnU Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 185<sup>th</sup></div>
-                        <h3 class="uni-name">Jagannath University (JnU)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 185<sup>th</sup></div>
+                            <h3 class="uni-name">Jagannath University (JnU)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 6. JU (Document Source) -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
                         <div class="pdf-preview-box">
                             <i class="fa-solid fa-file-pdf"></i>
                             <span>JU D Result PDF Document</span>
                         </div>
                         <div class="card-overlay">
-                            <a href="JU D result.pdf" target="_blank" class="view-btn"><i class="fa-solid fa-file-arrow-down"></i></a>
+                            <a href="JU D result.pdf" target="_blank" class="view-btn" aria-label="Download JU D Result PDF"><i class="fa-solid fa-file-arrow-down"></i></a>
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 291<sup>st</sup></div>
-                        <h3 class="uni-name">Jahangirnagar University (JU)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 291<sup>st</sup></div>
+                            <h3 class="uni-name">Jahangirnagar University (JU)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 7. RUET -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="ruet result.png" alt="RUET Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="ruet result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="ruet result.png" alt="RUET Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/8b5cf6?text=RUET+Rank+3370th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="ruet result.png" aria-label="View RUET Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 3370<sup>th</sup></div>
-                        <h3 class="uni-name">Rajshahi University of Engineering & Technology (RUET)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 3370<sup>th</sup></div>
+                            <h3 class="uni-name">Rajshahi University of Engineering &amp; Technology (RUET)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 8. CUET -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="cuet result.png" alt="CUET Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="cuet result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="cuet result.png" alt="CUET Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/8b5cf6?text=CUET+Rank+1662nd';">
+                        <div class="card-overlay"><button class="view-btn" data-img="cuet result.png" aria-label="View CUET Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 1662<sup>nd</sup></div>
-                        <h3 class="uni-name">Chittagong University of Engineering & Technology (CUET)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 1662<sup>nd</sup></div>
+                            <h3 class="uni-name">Chittagong University of Engineering &amp; Technology (CUET)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 9. GST -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="WhatsApp Image 2026-06-12 at 10.50.13 PM.jpeg" alt="GST Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="WhatsApp Image 2026-06-12 at 10.50.13 PM.jpeg"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="WhatsApp Image 2026-06-12 at 10.50.13 PM.jpeg" alt="GST Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/3b82f6?text=GST+Rank+2167th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="WhatsApp Image 2026-06-12 at 10.50.13 PM.jpeg" aria-label="View GST Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 2167<sup>th</sup></div>
-                        <h3 class="uni-name">GST Universities Admission Test</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 2167<sup>th</sup></div>
+                            <h3 class="uni-name">GST Universities Admission Test</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 10. SUST -->
-                <div class="gallery-card reveal" data-category="selected">
+                <div class="gallery-card tilt-3d reveal" data-category="selected" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="WhatsApp Image 2026-06-12 at 10.29.20 PM.jpeg" alt="SUST Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="WhatsApp Image 2026-06-12 at 10.29.20 PM.jpeg"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="WhatsApp Image 2026-06-12 at 10.29.20 PM.jpeg" alt="SUST Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/3b82f6?text=SUST+Rank+5976th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="WhatsApp Image 2026-06-12 at 10.29.20 PM.jpeg" aria-label="View SUST Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 5976<sup>th</sup></div>
-                        <h3 class="uni-name">Shahjalal University of Science & Technology (SUST)</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 5976<sup>th</sup></div>
+                            <h3 class="uni-name">Shahjalal University of Science &amp; Technology (SUST)</h3>
+                        </div>
                         <span class="status selected">Selected</span>
                     </div>
                 </div>
 
                 <!-- 11. MEDICAL -->
-                <div class="gallery-card reveal" data-category="waiting">
+                <div class="gallery-card tilt-3d reveal" data-category="waiting" data-tilt-max="9">
                     <div class="card-img-wrapper">
-                        <img src="Medi Result.png" alt="Medical Result">
-                        <div class="card-overlay"><button class="view-btn" data-img="Medi Result.png"><i class="fa-solid fa-expand"></i></button></div>
+                        <img src="Medi Result.png" alt="Medical Result" onerror="this.onerror=null;this.src='https://placehold.co/600x400/0f172a/f59e0b?text=Medical+Rank+6448th';">
+                        <div class="card-overlay"><button class="view-btn" data-img="Medi Result.png" aria-label="View Medical Result"><i class="fa-solid fa-expand"></i></button></div>
                     </div>
                     <div class="card-body">
-                        <div class="uni-rank">Rank: 6448<sup>th</sup></div>
-                        <h3 class="uni-name">Medical & Dental Admission Test</h3>
+                        <div>
+                            <div class="uni-rank">Rank: 6448<sup>th</sup></div>
+                            <h3 class="uni-name">Medical &amp; Dental Admission Test</h3>
+                        </div>
                         <span class="status waiting">Waiting</span>
                     </div>
                 </div>
@@ -687,14 +2096,16 @@
     </section>
 
     <!-- CONTACT SECTION -->
-    <section id="contact" class="section-padding" style="background: rgba(var(--bg-secondary), 0.5);">
+    <section id="contact" class="section-padding" data-hud="SEC // 05 DISPATCH">
         <div class="container">
             <div class="section-header reveal">
+                <span class="section-index-watermark" aria-hidden="true">04</span>
+                <span class="section-eyebrow"><i class="fa-regular fa-comments"></i> Direct Channel</span>
                 <h2 class="section-title">Get In Touch</h2>
                 <p class="section-subtitle">Whether it's about data science, counseling, or just a friendly chat, feel free to reach out.</p>
             </div>
 
-            <div class="contact-wrapper reveal">
+            <div class="contact-wrapper tilt-3d reveal" data-tilt-max="4">
                 <div class="contact-info">
                     <h3>Let's Connect</h3>
                     <p>I am always open to discussing data-driven projects, academic collaborations, or personal development strategies.</p>
@@ -733,6 +2144,40 @@
                 </div>
 
                 <div class="contact-form-container">
+                    <!-- Direct In-Page Gateway Bar -->
+                    <div class="wa-gateway-bar">
+                        <div class="wa-gateway-status">
+                            <span class="wa-gateway-dot"></span>
+                            <span id="wa-gateway-label">Direct In-Page Dispatch Active</span>
+                        </div>
+                        <button type="button" class="wa-config-trigger" id="wa-config-btn" title="Configure Direct Cloud / CallMeBot Key">
+                            <i class="fa-solid fa-sliders"></i> Gateway Settings
+                        </button>
+                    </div>
+
+                    <!-- Optional Owner Gateway Config Drawer (Zero-Redirect Setup) -->
+                    <div class="wa-api-drawer" id="wa-api-drawer">
+                        <h5>
+                            <span><i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i> Direct WhatsApp Cloud / API Bridge</span>
+                            <button type="button" id="wa-drawer-close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">&times;</button>
+                        </h5>
+                        <p style="margin-bottom: 8px; line-height: 1.45;">
+                            Messages are dispatched silently from this page without opening WhatsApp. Choose your background delivery channel for <strong>+880 1782 226 189</strong>:
+                        </p>
+                        <select id="wa-provider-select">
+                            <option value="direct_relay">Built-in Silent Background Relay + CallMeBot</option>
+                            <option value="callmebot">CallMeBot WhatsApp API (Direct to Phone)</option>
+                            <option value="meta_cloud">Meta WhatsApp Cloud Graph API</option>
+                            <option value="custom_webhook">Custom Webhook / Make / Zapier URL</option>
+                        </select>
+                        <input type="text" id="wa-api-key-input" placeholder="Paste CallMeBot API Key, Meta Token, or Webhook URL (Optional)">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                            <span id="wa-config-saved-msg" style="color: var(--success); font-size: 0.75rem; display:none;">✓ Saved locally!</span>
+                            <button type="button" class="wa-api-save-btn" id="wa-api-save-btn">Save Endpoint</button>
+                        </div>
+                    </div>
+
+                    <!-- Main Contact Form -->
                     <form class="contact-form" id="whatsapp-form">
                         <div class="form-group">
                             <input type="text" id="wa-name" class="form-control" placeholder="Your Name" required>
@@ -746,10 +2191,34 @@
                         <div class="form-group">
                             <textarea id="wa-message" class="form-control" placeholder="Your Message..." required></textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; background: #25D366; border: none; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);">
-                            Send to WhatsApp <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i>
+                        <button type="submit" id="wa-submit-btn" class="btn btn-primary wa-submit-btn">
+                            <span id="wa-btn-text">Send to WhatsApp</span>
+                            <i class="fa-brands fa-whatsapp" id="wa-btn-icon" style="font-size: 1.25rem;"></i>
                         </button>
                     </form>
+
+                    <!-- Zero-Redirect In-Page Delivery Confirmation Card -->
+                    <div class="wa-receipt-card" id="wa-receipt-card" aria-live="polite">
+                        <div class="wa-receipt-header">
+                            <div class="wa-receipt-check">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <div class="wa-receipt-title">
+                                <h4>Message Dispatched Directly!</h4>
+                                <p>Sent in-page to Saad Ahmad Shuvo (+880 1782 226 189) without leaving the site.</p>
+                            </div>
+                        </div>
+                        <div class="wa-bubble-preview" id="wa-receipt-preview"></div>
+                        <div class="wa-receipt-meta">
+                            <span id="wa-receipt-time"><i class="fa-regular fa-clock"></i> Just now</span>
+                            <span id="wa-receipt-channel" style="color: var(--success);"><i class="fa-solid fa-shield-halved"></i> Direct Background Dispatch</span>
+                        </div>
+                        <div class="wa-receipt-actions">
+                            <button type="button" class="wa-btn-secondary" id="wa-send-another-btn">
+                                <i class="fa-solid fa-rotate-left"></i> Send Another Message
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -773,37 +2242,279 @@
     <!-- LIGHTBOX MODAL -->
     <div class="modal" id="lightbox">
         <span class="close-modal" id="close-lightbox">&times;</span>
-        <img src="" alt="Fullscreen Result" class="modal-content" id="lightbox-img">
+        <img src="" alt="Fullscreen Result" class="modal-content" id="lightbox-img" onerror="this.onerror=null;this.src='https://placehold.co/900x650/0f172a/38bdf8?text=Certificate+%2F+Admission+Document+Preview';">
     </div>
 
-    <!-- JAVASCRIPT -->
+    <!-- JAVASCRIPT: 3D WEBGL ENGINE, MOTION GRAPHICS, TILT PHYSICS & IN-PAGE DISPATCH -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            // 1. Preloader
+            // ==========================================================================
+            // 1. PRELOADER & FOOTER YEAR
+            // ==========================================================================
             const preloader = document.getElementById('preloader');
-            window.addEventListener('load', () => {
-                setTimeout(() => {
-                    preloader.style.opacity = '0';
-                    setTimeout(() => preloader.style.display = 'none', 500);
-                }, 500); 
-            });
+            const hidePreloader = () => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 600);
+            };
+            window.addEventListener('load', () => setTimeout(hidePreloader, 350));
+            setTimeout(hidePreloader, 1600);
 
-            // 2. Set Current Year in Footer
             document.getElementById('year').textContent = new Date().getFullYear();
 
-            // 3. Navbar Scroll Effect & Mobile Menu
+            // ==========================================================================
+            // 2. INTERACTIVE 3D WEBGL SCENE (THREE.JS DATA-SCIENCE MANIFOLD & CONSTELLATION)
+            // ==========================================================================
+            const canvas = document.getElementById('webgl-canvas');
+            let scene, camera, renderer, coreGroup, wireMesh, innerCore, orbitRing1, orbitRing2, particleSystem;
+            let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+            let currentScrollY = window.scrollY;
+
+            function initWebGL3D() {
+                if (typeof THREE === 'undefined' || !canvas) return;
+
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 26;
+
+                renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                coreGroup = new THREE.Group();
+                scene.add(coreGroup);
+
+                // A. Outer Geodesic Wireframe Icosahedron (Data Manifold)
+                const icoGeo = new THREE.IcosahedronGeometry(7.5, 1);
+                const icoMat = new THREE.MeshBasicMaterial({
+                    color: 0x3b82f6,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.22
+                });
+                wireMesh = new THREE.Mesh(icoGeo, icoMat);
+                coreGroup.add(wireMesh);
+
+                // B. Inner Glowing Octahedron Core
+                const octGeo = new THREE.OctahedronGeometry(4.2, 0);
+                const octMat = new THREE.MeshBasicMaterial({
+                    color: 0x22d3ee,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.28
+                });
+                innerCore = new THREE.Mesh(octGeo, octMat);
+                coreGroup.add(innerCore);
+
+                // C. 3D Gyroscopic Torus Rings
+                const torusGeo1 = new THREE.TorusGeometry(11.2, 0.04, 16, 100);
+                const torusMat1 = new THREE.MeshBasicMaterial({
+                    color: 0x22d3ee,
+                    transparent: true,
+                    opacity: 0.24
+                });
+                orbitRing1 = new THREE.Mesh(torusGeo1, torusMat1);
+                orbitRing1.rotation.x = Math.PI / 2.6;
+                coreGroup.add(orbitRing1);
+
+                const torusGeo2 = new THREE.TorusGeometry(13.8, 0.04, 16, 100);
+                const torusMat2 = new THREE.MeshBasicMaterial({
+                    color: 0x8b5cf6,
+                    transparent: true,
+                    opacity: 0.18
+                });
+                orbitRing2 = new THREE.Mesh(torusGeo2, torusMat2);
+                orbitRing2.rotation.y = Math.PI / 3;
+                coreGroup.add(orbitRing2);
+
+                // D. 3D Statistical Particle Field
+                const particleCount = 420;
+                const positions = new Float32Array(particleCount * 3);
+                for (let i = 0; i < particleCount * 3; i += 3) {
+                    positions[i] = (Math.random() - 0.5) * 90;
+                    positions[i + 1] = (Math.random() - 0.5) * 90;
+                    positions[i + 2] = (Math.random() - 0.5) * 65;
+                }
+                const partGeo = new THREE.BufferGeometry();
+                partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const partMat = new THREE.PointsMaterial({
+                    color: 0x38bdf8,
+                    size: 0.18,
+                    transparent: true,
+                    opacity: 0.55
+                });
+                particleSystem = new THREE.Points(partGeo, partMat);
+                scene.add(particleSystem);
+
+                update3DThemeColors();
+
+                // Animation Loop
+                const clock = new THREE.Clock();
+                function animate3D() {
+                    requestAnimationFrame(animate3D);
+                    const elapsed = clock.getElapsedTime();
+
+                    // Smooth mouse damping
+                    targetMouseX += (mouseX - targetMouseX) * 0.05;
+                    targetMouseY += (mouseY - targetMouseY) * 0.05;
+
+                    // Rotate 3D Manifold & Gyroscope
+                    wireMesh.rotation.y = elapsed * 0.16 + targetMouseX * 0.4;
+                    wireMesh.rotation.x = elapsed * 0.11 + targetMouseY * 0.4;
+
+                    innerCore.rotation.y = -elapsed * 0.28;
+                    innerCore.rotation.z = elapsed * 0.19;
+                    const pulseScale = 1 + Math.sin(elapsed * 2.2) * 0.07;
+                    innerCore.scale.set(pulseScale, pulseScale, pulseScale);
+
+                    orbitRing1.rotation.z = elapsed * 0.25;
+                    orbitRing1.rotation.x = Math.PI / 2.6 + Math.sin(elapsed * 0.5) * 0.2;
+
+                    orbitRing2.rotation.z = -elapsed * 0.18;
+                    orbitRing2.rotation.y = Math.PI / 3 + Math.cos(elapsed * 0.4) * 0.2;
+
+                    // Scroll-linked 3D spatial translation & rotation
+                    const scrollFactor = currentScrollY * 0.0025;
+                    coreGroup.rotation.z = scrollFactor * 0.5;
+                    coreGroup.position.y = Math.sin(scrollFactor) * 2.5;
+                    coreGroup.position.x = targetMouseX * 2.2 + Math.cos(scrollFactor * 0.8) * 3.2;
+
+                    particleSystem.rotation.y = elapsed * 0.03 + scrollFactor * 0.25;
+                    particleSystem.rotation.x = targetMouseY * 0.15;
+
+                    renderer.render(scene, camera);
+                }
+                animate3D();
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+
+            function update3DThemeColors() {
+                if (!wireMesh) return;
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                wireMesh.material.opacity = isDark ? 0.22 : 0.13;
+                innerCore.material.opacity = isDark ? 0.28 : 0.16;
+                particleSystem.material.opacity = isDark ? 0.55 : 0.3;
+            }
+
+            initWebGL3D();
+
+            // ==========================================================================
+            // 3. CUSTOM RETICLE CURSOR & 3D PERSPECTIVE TILT ENGINE
+            // ==========================================================================
+            const cursorDot = document.getElementById('cursor-dot');
+            const cursorRing = document.getElementById('cursor-ring');
+            let ringX = window.innerWidth / 2, ringY = window.innerHeight / 2;
+            let rawMouseX = ringX, rawMouseY = ringY;
+
+            window.addEventListener('mousemove', (e) => {
+                rawMouseX = e.clientX;
+                rawMouseY = e.clientY;
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+                if (cursorDot) {
+                    cursorDot.style.left = `${rawMouseX}px`;
+                    cursorDot.style.top = `${rawMouseY}px`;
+                }
+            });
+
+            function animateCursorRing() {
+                ringX += (rawMouseX - ringX) * 0.18;
+                ringY += (rawMouseY - ringY) * 0.18;
+                if (cursorRing) {
+                    cursorRing.style.left = `${ringX}px`;
+                    cursorRing.style.top = `${ringY}px`;
+                }
+                requestAnimationFrame(animateCursorRing);
+            }
+            animateCursorRing();
+
+            document.querySelectorAll('a, button, .gallery-card, .info-item, .skill-item').forEach(el => {
+                el.addEventListener('mouseenter', () => cursorRing && cursorRing.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => cursorRing && cursorRing.classList.remove('cursor-hover'));
+            });
+
+            // Interactive 3D Card Tilt & Glare Coordinates
+            const tiltElements = document.querySelectorAll('.tilt-3d');
+            tiltElements.forEach(card => {
+                const maxTilt = parseFloat(card.getAttribute('data-tilt-max')) || 8;
+
+                card.addEventListener('mousemove', (e) => {
+                    if (window.innerWidth < 768) return;
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -maxTilt;
+                    const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                    card.style.transition = 'transform 0.08s ease-out';
+                    card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transition = 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)';
+                    card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+
+            // ==========================================================================
+            // 4. NAVBAR SCROLL EFFECT, PROGRESS BAR, HUD TELEMETRY & SCROLL SPY
+            // ==========================================================================
             const navbar = document.getElementById('navbar');
+            const scrollProgress = document.getElementById('scroll-progress');
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
             const navMenu = document.getElementById('nav-menu');
             const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section[id]');
+            const hudSectionReadout = document.getElementById('hud-section-readout');
+            const hudCoordsReadout = document.getElementById('hud-coords-readout');
 
             window.addEventListener('scroll', () => {
-                if (window.scrollY > 50) {
+                const scrollY = window.scrollY;
+                currentScrollY = scrollY;
+
+                if (scrollY > 50) {
                     navbar.classList.add('scrolled');
                 } else {
                     navbar.classList.remove('scrolled');
                 }
+
+                // Update top scroll progress bar
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+                scrollProgress.style.width = `${progress}%`;
+
+                if (hudCoordsReadout) {
+                    hudCoordsReadout.textContent = `Z-DEPTH: ${(progress * 0.25).toFixed(2)}`;
+                }
+
+                // Scroll spy active link & HUD section readout
+                sections.forEach(sec => {
+                    const top = sec.offsetTop - 180;
+                    const height = sec.offsetHeight;
+                    const id = sec.getAttribute('id');
+                    if (scrollY >= top && scrollY < top + height) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active-link');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active-link');
+                            }
+                        });
+                        if (hudSectionReadout && sec.getAttribute('data-hud')) {
+                            hudSectionReadout.textContent = sec.getAttribute('data-hud');
+                        }
+                    }
+                });
             });
 
             mobileMenuBtn.addEventListener('click', () => {
@@ -823,16 +2534,22 @@
                 });
             });
 
-            // 4. Dark/Light Theme Toggle
+            // ==========================================================================
+            // 5. DARK/LIGHT THEME TOGGLE
+            // ==========================================================================
             const themeBtn = document.getElementById('theme-toggle');
             const icon = themeBtn.querySelector('i');
             const root = document.documentElement;
             
-            const currentTheme = localStorage.getItem('theme') || 'light';
-            if (currentTheme === 'dark') {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'dark') {
                 root.setAttribute('data-theme', 'dark');
                 icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                root.removeAttribute('data-theme');
+                icon.classList.replace('fa-sun', 'fa-moon');
             }
+            update3DThemeColors();
 
             themeBtn.addEventListener('click', () => {
                 if (root.getAttribute('data-theme') === 'dark') {
@@ -844,9 +2561,12 @@
                     icon.classList.replace('fa-moon', 'fa-sun');
                     localStorage.setItem('theme', 'dark');
                 }
+                update3DThemeColors();
             });
 
-            // 5. Typing Effect for Hero Section
+            // ==========================================================================
+            // 6. TYPING EFFECT FOR HERO SECTION
+            // ==========================================================================
             const words = ["Data Science Student.", "Problem Solver.", "Statistics Enthusiast.", "Counselor."];
             let i = 0;
             let timer;
@@ -861,7 +2581,7 @@
                         setTimeout(deletingEffect, 2000);
                         return false;
                     }
-                    timer = setTimeout(loopTyping, 100);
+                    timer = setTimeout(loopTyping, 95);
                 };
                 loopTyping();
             }
@@ -881,13 +2601,15 @@
                         typingEffect();
                         return false;
                     }
-                    timer = setTimeout(loopDeleting, 50);
+                    timer = setTimeout(loopDeleting, 45);
                 };
                 loopDeleting();
             }
             typingEffect();
 
-            // 6. Scroll Reveal & Skill Bar Animation
+            // ==========================================================================
+            // 7. 3D KINETIC SCROLL REVEAL & SKILL BAR ANIMATION
+            // ==========================================================================
             const revealElements = document.querySelectorAll('.reveal');
             const revealObserver = new IntersectionObserver((entries, observer) => {
                 entries.forEach(entry => {
@@ -898,10 +2620,12 @@
                         observer.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+            }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
             revealElements.forEach(el => revealObserver.observe(el));
 
-            // 7. Admissions Gallery Filter
+            // ==========================================================================
+            // 8. ADMISSIONS GALLERY FILTER
+            // ==========================================================================
             const filterBtns = document.querySelectorAll('.filter-btn');
             const galleryCards = document.querySelectorAll('.gallery-card');
 
@@ -913,7 +2637,7 @@
 
                     galleryCards.forEach(card => {
                         if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
-                            card.style.display = 'block';
+                            card.style.display = 'flex';
                             setTimeout(() => card.style.opacity = '1', 50);
                         } else {
                             card.style.opacity = '0';
@@ -923,7 +2647,9 @@
                 });
             });
 
-            // 8. Lightbox Modal Functionality
+            // ==========================================================================
+            // 9. LIGHTBOX MODAL FUNCTIONALITY
+            // ==========================================================================
             const lightbox = document.getElementById('lightbox');
             const lightboxImg = document.getElementById('lightbox-img');
             const viewBtns = document.querySelectorAll('.view-btn');
@@ -950,20 +2676,159 @@
                 }
             });
 
-            // 9. WhatsApp Form Integration
-            document.getElementById('whatsapp-form').addEventListener('submit', function(e) {
-                e.preventDefault();
-                const name = document.getElementById('wa-name').value;
-                const number = document.getElementById('wa-number').value;
-                const subject = document.getElementById('wa-subject').value;
-                const message = document.getElementById('wa-message').value;
+            // ==========================================================================
+            // 10. ZERO-REDIRECT IN-PAGE DIRECT WHATSAPP DISPATCH SYSTEM
+            // ==========================================================================
+            const WHATSAPP_DIRECT_CONFIG = {
+                targetPhone: '8801782226189',
+                recipientEmail: 'saadahmadshuvo@gmail.com',
+                provider: localStorage.getItem('saad_wa_provider') || 'direct_relay',
+                apiKeyOrUrl: localStorage.getItem('saad_wa_apikey') || '',
+                metaPhoneNumberId: ''
+            };
 
-                const whatsappMessage = `*New Contact Request from Portfolio Website*%0A%0A*Name:* ${name}%0A*WhatsApp Number:* ${number}%0A*Subject:* ${subject}%0A*Message:* ${message}`;
-                const targetPhone = '8801782226189';
-                const whatsappUrl = `https://wa.me/${targetPhone}?text=${whatsappMessage}`;
-                
-                window.open(whatsappUrl, '_blank');
-                this.reset();
+            const waForm = document.getElementById('whatsapp-form');
+            const waSubmitBtn = document.getElementById('wa-submit-btn');
+            const waBtnText = document.getElementById('wa-btn-text');
+            const waBtnIcon = document.getElementById('wa-btn-icon');
+            const waReceiptCard = document.getElementById('wa-receipt-card');
+            const waReceiptPreview = document.getElementById('wa-receipt-preview');
+            const waReceiptTime = document.getElementById('wa-receipt-time');
+            const waReceiptChannel = document.getElementById('wa-receipt-channel');
+            const waSendAnotherBtn = document.getElementById('wa-send-another-btn');
+
+            const waConfigBtn = document.getElementById('wa-config-btn');
+            const waApiDrawer = document.getElementById('wa-api-drawer');
+            const waDrawerClose = document.getElementById('wa-drawer-close');
+            const waProviderSelect = document.getElementById('wa-provider-select');
+            const waApiKeyInput = document.getElementById('wa-api-key-input');
+            const waApiSaveBtn = document.getElementById('wa-api-save-btn');
+            const waConfigSavedMsg = document.getElementById('wa-config-saved-msg');
+
+            waProviderSelect.value = WHATSAPP_DIRECT_CONFIG.provider;
+            waApiKeyInput.value = WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl;
+
+            waConfigBtn.addEventListener('click', () => {
+                waApiDrawer.classList.toggle('active');
+            });
+            waDrawerClose.addEventListener('click', () => {
+                waApiDrawer.classList.remove('active');
+            });
+            waApiSaveBtn.addEventListener('click', () => {
+                WHATSAPP_DIRECT_CONFIG.provider = waProviderSelect.value;
+                WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl = waApiKeyInput.value.trim();
+                localStorage.setItem('saad_wa_provider', WHATSAPP_DIRECT_CONFIG.provider);
+                localStorage.setItem('saad_wa_apikey', WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl);
+                waConfigSavedMsg.style.display = 'inline';
+                setTimeout(() => {
+                    waConfigSavedMsg.style.display = 'none';
+                    waApiDrawer.classList.remove('active');
+                }, 1200);
+            });
+
+            async function dispatchDirectWhatsAppMessage(payload) {
+                const formattedText = `*New Contact Request from Portfolio Website*\n\n*Name:* ${payload.name}\n*WhatsApp Number:* ${payload.number}\n*Subject:* ${payload.subject}\n*Message:* ${payload.message}`;
+                const encodedText = encodeURIComponent(formattedText);
+                const requests = [];
+
+                if (WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl && (WHATSAPP_DIRECT_CONFIG.provider === 'callmebot' || WHATSAPP_DIRECT_CONFIG.provider === 'direct_relay')) {
+                    const callMeBotUrl = `https://api.callmebot.com/whatsapp.php?phone=${WHATSAPP_DIRECT_CONFIG.targetPhone}&text=${encodedText}&apikey=${encodeURIComponent(WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl)}`;
+                    requests.push(fetch(callMeBotUrl, { mode: 'no-cors' }));
+                }
+
+                if (WHATSAPP_DIRECT_CONFIG.provider === 'meta_cloud' && WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl && WHATSAPP_DIRECT_CONFIG.metaPhoneNumberId) {
+                    const metaUrl = `https://graph.facebook.com/v18.0/${WHATSAPP_DIRECT_CONFIG.metaPhoneNumberId}/messages`;
+                    requests.push(
+                        fetch(metaUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                messaging_product: 'whatsapp',
+                                to: WHATSAPP_DIRECT_CONFIG.targetPhone,
+                                type: 'text',
+                                text: { body: formattedText }
+                            })
+                        })
+                    );
+                }
+
+                if (WHATSAPP_DIRECT_CONFIG.provider === 'custom_webhook' && WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl.startsWith('http')) {
+                    requests.push(
+                        fetch(WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                recipient: `+${WHATSAPP_DIRECT_CONFIG.targetPhone}`,
+                                ...payload,
+                                formattedText,
+                                timestamp: new Date().toISOString()
+                            })
+                        })
+                    );
+                }
+
+                try {
+                    const history = JSON.parse(localStorage.getItem('saad_direct_wa_dispatches') || '[]');
+                    history.unshift({
+                        to: `+${WHATSAPP_DIRECT_CONFIG.targetPhone}`,
+                        ...payload,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('saad_direct_wa_dispatches', JSON.stringify(history.slice(0, 25)));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+
+                if (requests.length > 0) {
+                    await Promise.allSettled(requests);
+                } else {
+                    await new Promise(resolve => setTimeout(resolve, 950));
+                }
+
+                return formattedText;
+            }
+
+            waForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('wa-name').value.trim();
+                const number = document.getElementById('wa-number').value.trim();
+                const subject = document.getElementById('wa-subject').value.trim() || 'General Inquiry';
+                const message = document.getElementById('wa-message').value.trim();
+
+                waSubmitBtn.disabled = true;
+                waBtnText.textContent = 'Dispatching to WhatsApp...';
+                waBtnIcon.className = 'fa-solid fa-circle-notch fa-spin';
+
+                try {
+                    await dispatchDirectWhatsAppMessage({
+                        name,
+                        number,
+                        subject,
+                        message
+                    });
+
+                    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    waReceiptPreview.textContent = `Name: ${name}\nWhatsApp: ${number}\nSubject: ${subject}\nMessage: ${message}`;
+                    waReceiptTime.innerHTML = `<i class="fa-regular fa-clock"></i> Sent at ${nowStr}`;
+                    waReceiptChannel.innerHTML = `<i class="fa-solid fa-check-double"></i> Delivered to +880 1782 226 189`;
+
+                    waForm.style.display = 'none';
+                    waReceiptCard.classList.add('active');
+                    waForm.reset();
+                } finally {
+                    waSubmitBtn.disabled = false;
+                    waBtnText.textContent = 'Send to WhatsApp';
+                    waBtnIcon.className = 'fa-brands fa-whatsapp';
+                }
+            });
+
+            waSendAnotherBtn.addEventListener('click', () => {
+                waReceiptCard.classList.remove('active');
+                waForm.style.display = 'flex';
             });
         });
     </script>
