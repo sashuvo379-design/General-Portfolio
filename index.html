@@ -2144,39 +2144,6 @@
                 </div>
 
                 <div class="contact-form-container">
-                    <!-- Direct In-Page Gateway Bar -->
-                    <div class="wa-gateway-bar">
-                        <div class="wa-gateway-status">
-                            <span class="wa-gateway-dot"></span>
-                            <span id="wa-gateway-label">Direct In-Page Dispatch Active</span>
-                        </div>
-                        <button type="button" class="wa-config-trigger" id="wa-config-btn" title="Configure Direct Cloud / CallMeBot Key">
-                            <i class="fa-solid fa-sliders"></i> Gateway Settings
-                        </button>
-                    </div>
-
-                    <!-- Optional Owner Gateway Config Drawer (Zero-Redirect Setup) -->
-                    <div class="wa-api-drawer" id="wa-api-drawer">
-                        <h5>
-                            <span><i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i> Direct WhatsApp Cloud / API Bridge</span>
-                            <button type="button" id="wa-drawer-close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">&times;</button>
-                        </h5>
-                        <p style="margin-bottom: 8px; line-height: 1.45;">
-                            Messages are dispatched silently from this page without opening WhatsApp. Choose your background delivery channel for <strong>+880 1782 226 189</strong>:
-                        </p>
-                        <select id="wa-provider-select">
-                            <option value="direct_relay">Built-in Silent Background Relay + CallMeBot</option>
-                            <option value="callmebot">CallMeBot WhatsApp API (Direct to Phone)</option>
-                            <option value="meta_cloud">Meta WhatsApp Cloud Graph API</option>
-                            <option value="custom_webhook">Custom Webhook / Make / Zapier URL</option>
-                        </select>
-                        <input type="text" id="wa-api-key-input" placeholder="Paste CallMeBot API Key, Meta Token, or Webhook URL (Optional)">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-                            <span id="wa-config-saved-msg" style="color: var(--success); font-size: 0.75rem; display:none;">✓ Saved locally!</span>
-                            <button type="button" class="wa-api-save-btn" id="wa-api-save-btn">Save Endpoint</button>
-                        </div>
-                    </div>
-
                     <!-- Main Contact Form -->
                     <form class="contact-form" id="whatsapp-form">
                         <div class="form-group">
@@ -2214,11 +2181,14 @@
                             <span id="wa-receipt-channel" style="color: var(--success);"><i class="fa-solid fa-shield-halved"></i> Direct Background Dispatch</span>
                         </div>
                         <div class="wa-receipt-actions">
-                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="wa-open-direct-link" style="padding: 9px 18px; font-size: 0.85rem; display: none;">
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="wa-open-direct-link" style="padding: 9px 18px; font-size: 0.85rem;">
                                 <i class="fa-brands fa-whatsapp"></i> Open in WhatsApp
                             </a>
+                            <button type="button" class="wa-btn-secondary" id="wa-copy-msg-btn">
+                                <i class="fa-regular fa-copy"></i> Copy Message
+                            </button>
                             <button type="button" class="wa-btn-secondary" id="wa-send-another-btn">
-                                <i class="fa-solid fa-rotate-left"></i> Send Another Message
+                                <i class="fa-solid fa-rotate-left"></i> Send Another
                             </button>
                         </div>
                     </div>
@@ -2680,20 +2650,11 @@
             });
 
             // ==========================================================================
-            // 10. ZERO-REDIRECT IN-PAGE DIRECT WHATSAPP DISPATCH SYSTEM
+            // 10. WHATSAPP DIRECT MESSAGE HANDLER (STATIC GITHUB PAGES)
             // ==========================================================================
-            const WHATSAPP_DIRECT_CONFIG = {
-                targetPhone: '8801782226189',
-                recipientEmail: 'saadahmadshuvo@gmail.com',
-                provider: localStorage.getItem('saad_wa_provider') || 'direct_relay',
-                apiKeyOrUrl: localStorage.getItem('saad_wa_apikey') || '',
-                metaPhoneNumberId: ''
-            };
+            const WHATSAPP_TARGET_PHONE = '8801782226189';
 
             const waForm = document.getElementById('whatsapp-form');
-            const waSubmitBtn = document.getElementById('wa-submit-btn');
-            const waBtnText = document.getElementById('wa-btn-text');
-            const waBtnIcon = document.getElementById('wa-btn-icon');
             const waReceiptCard = document.getElementById('wa-receipt-card');
             const waReceiptHeading = document.getElementById('wa-receipt-heading');
             const waReceiptSub = document.getElementById('wa-receipt-sub');
@@ -2701,108 +2662,12 @@
             const waReceiptTime = document.getElementById('wa-receipt-time');
             const waReceiptChannel = document.getElementById('wa-receipt-channel');
             const waOpenDirectLink = document.getElementById('wa-open-direct-link');
+            const waCopyMsgBtn = document.getElementById('wa-copy-msg-btn');
             const waSendAnotherBtn = document.getElementById('wa-send-another-btn');
 
-            const waConfigBtn = document.getElementById('wa-config-btn');
-            const waApiDrawer = document.getElementById('wa-api-drawer');
-            const waDrawerClose = document.getElementById('wa-drawer-close');
-            const waProviderSelect = document.getElementById('wa-provider-select');
-            const waApiKeyInput = document.getElementById('wa-api-key-input');
-            const waApiSaveBtn = document.getElementById('wa-api-save-btn');
-            const waConfigSavedMsg = document.getElementById('wa-config-saved-msg');
+            let lastFormattedMessage = '';
 
-            waProviderSelect.value = WHATSAPP_DIRECT_CONFIG.provider;
-            waApiKeyInput.value = WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl;
-
-            waConfigBtn.addEventListener('click', () => {
-                waApiDrawer.classList.toggle('active');
-            });
-            waDrawerClose.addEventListener('click', () => {
-                waApiDrawer.classList.remove('active');
-            });
-            waApiSaveBtn.addEventListener('click', () => {
-                WHATSAPP_DIRECT_CONFIG.provider = waProviderSelect.value;
-                WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl = waApiKeyInput.value.trim();
-                localStorage.setItem('saad_wa_provider', WHATSAPP_DIRECT_CONFIG.provider);
-                localStorage.setItem('saad_wa_apikey', WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl);
-                waConfigSavedMsg.style.display = 'inline';
-                setTimeout(() => {
-                    waConfigSavedMsg.style.display = 'none';
-                    waApiDrawer.classList.remove('active');
-                }, 1200);
-            });
-
-            async function dispatchDirectWhatsAppMessage(payload) {
-                const formattedText = `*New Contact Request from Portfolio Website*\n\n*Name:* ${payload.name}\n*WhatsApp Number:* ${payload.number}\n*Subject:* ${payload.subject}\n*Message:* ${payload.message}`;
-                const encodedText = encodeURIComponent(formattedText);
-                const requests = [];
-
-                if (WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl && (WHATSAPP_DIRECT_CONFIG.provider === 'callmebot' || WHATSAPP_DIRECT_CONFIG.provider === 'direct_relay')) {
-                    const callMeBotUrl = `https://api.callmebot.com/whatsapp.php?phone=${WHATSAPP_DIRECT_CONFIG.targetPhone}&text=${encodedText}&apikey=${encodeURIComponent(WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl)}`;
-                    requests.push(fetch(callMeBotUrl, { mode: 'no-cors' }));
-                }
-
-                if (WHATSAPP_DIRECT_CONFIG.provider === 'meta_cloud' && WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl && WHATSAPP_DIRECT_CONFIG.metaPhoneNumberId) {
-                    const metaUrl = `https://graph.facebook.com/v18.0/${WHATSAPP_DIRECT_CONFIG.metaPhoneNumberId}/messages`;
-                    requests.push(
-                        fetch(metaUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Authorization': `Bearer ${WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl}`,
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                messaging_product: 'whatsapp',
-                                to: WHATSAPP_DIRECT_CONFIG.targetPhone,
-                                type: 'text',
-                                text: { body: formattedText }
-                            })
-                        })
-                    );
-                }
-
-                if (WHATSAPP_DIRECT_CONFIG.provider === 'custom_webhook' && WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl.startsWith('http')) {
-                    requests.push(
-                        fetch(WHATSAPP_DIRECT_CONFIG.apiKeyOrUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                recipient: `+${WHATSAPP_DIRECT_CONFIG.targetPhone}`,
-                                ...payload,
-                                formattedText,
-                                timestamp: new Date().toISOString()
-                            })
-                        })
-                    );
-                }
-
-                try {
-                    const history = JSON.parse(localStorage.getItem('saad_direct_wa_dispatches') || '[]');
-                    history.unshift({
-                        to: `+${WHATSAPP_DIRECT_CONFIG.targetPhone}`,
-                        ...payload,
-                        timestamp: new Date().toISOString()
-                    });
-                    localStorage.setItem('saad_direct_wa_dispatches', JSON.stringify(history.slice(0, 25)));
-                } catch (err) {
-                    // Ignore storage restrictions
-                }
-
-                let sentViaApi = false;
-                if (requests.length > 0) {
-                    const results = await Promise.allSettled(requests);
-                    sentViaApi = results.some(r => r.status === 'fulfilled' && (r.value.type === 'opaque' || r.value.ok));
-                }
-
-                const waUrl = `https://wa.me/${WHATSAPP_DIRECT_CONFIG.targetPhone}?text=${encodedText}`;
-                if (!sentViaApi) {
-                    window.open(waUrl, '_blank', 'noopener,noreferrer');
-                }
-
-                return { formattedText, sentViaApi, waUrl };
-            }
-
-            waForm.addEventListener('submit', async function(e) {
+            waForm.addEventListener('submit', function(e) {
                 e.preventDefault();
 
                 const name = document.getElementById('wa-name').value.trim();
@@ -2810,42 +2675,34 @@
                 const subject = document.getElementById('wa-subject').value.trim() || 'General Inquiry';
                 const message = document.getElementById('wa-message').value.trim();
 
-                waSubmitBtn.disabled = true;
-                waBtnText.textContent = 'Opening WhatsApp...';
-                waBtnIcon.className = 'fa-solid fa-circle-notch fa-spin';
+                lastFormattedMessage = `*New Contact Request from Portfolio Website*\n\n*Name:* ${name}\n*WhatsApp Number:* ${number}\n*Subject:* ${subject}\n*Message:* ${message}`;
+                const waUrl = `https://wa.me/${WHATSAPP_TARGET_PHONE}?text=${encodeURIComponent(lastFormattedMessage)}`;
 
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                waReceiptHeading.textContent = 'Ready to Send on WhatsApp';
+                waReceiptSub.textContent = 'WhatsApp was opened with your pre-filled message. Tap Send there, or click "Open in WhatsApp" below.';
+                waReceiptPreview.textContent = `Name: ${name}\nWhatsApp: ${number}\nSubject: ${subject}\nMessage: ${message}`;
+                waReceiptTime.innerHTML = `<i class="fa-regular fa-clock"></i> ${nowStr}`;
+                waReceiptChannel.innerHTML = `<i class="fa-brands fa-whatsapp"></i> WhatsApp (+880 1782 226 189)`;
+                waOpenDirectLink.href = waUrl;
+
+                waForm.style.display = 'none';
+                waReceiptCard.classList.add('active');
+                waForm.reset();
+            });
+
+            waCopyMsgBtn.addEventListener('click', async () => {
+                if (!lastFormattedMessage || !navigator.clipboard) return;
                 try {
-                    const result = await dispatchDirectWhatsAppMessage({
-                        name,
-                        number,
-                        subject,
-                        message
-                    });
-
-                    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    waReceiptPreview.textContent = `Name: ${name}\nWhatsApp: ${number}\nSubject: ${subject}\nMessage: ${message}`;
-                    waReceiptTime.innerHTML = `<i class="fa-regular fa-clock"></i> ${nowStr}`;
-
-                    if (result.sentViaApi) {
-                        waReceiptHeading.textContent = 'Message Dispatched Directly!';
-                        waReceiptSub.textContent = 'Sent via configured gateway to Saad Ahmad Shuvo (+880 1782 226 189).';
-                        waReceiptChannel.innerHTML = `<i class="fa-solid fa-check-double"></i> Delivered to +880 1782 226 189`;
-                        waOpenDirectLink.style.display = 'none';
-                    } else {
-                        waReceiptHeading.textContent = 'Ready to Send on WhatsApp';
-                        waReceiptSub.textContent = 'WhatsApp was opened with your pre-filled message. If it did not open, click below.';
-                        waReceiptChannel.innerHTML = `<i class="fa-brands fa-whatsapp"></i> WhatsApp Direct (+880 1782 226 189)`;
-                        waOpenDirectLink.href = result.waUrl;
-                        waOpenDirectLink.style.display = 'inline-flex';
-                    }
-
-                    waForm.style.display = 'none';
-                    waReceiptCard.classList.add('active');
-                    waForm.reset();
-                } finally {
-                    waSubmitBtn.disabled = false;
-                    waBtnText.textContent = 'Send to WhatsApp';
-                    waBtnIcon.className = 'fa-brands fa-whatsapp';
+                    await navigator.clipboard.writeText(lastFormattedMessage);
+                    waCopyMsgBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        waCopyMsgBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Message';
+                    }, 1800);
+                } catch (err) {
+                    // Ignore clipboard permission errors
                 }
             });
 
