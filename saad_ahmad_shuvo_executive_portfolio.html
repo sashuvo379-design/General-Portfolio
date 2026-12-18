@@ -2204,8 +2204,8 @@
                                 <i class="fa-solid fa-check-double"></i>
                             </div>
                             <div class="wa-receipt-title">
-                                <h4>Message Dispatched Directly!</h4>
-                                <p>Sent in-page to Saad Ahmad Shuvo (+880 1782 226 189) without leaving the site.</p>
+                                <h4 id="wa-receipt-heading">Message Dispatched Directly!</h4>
+                                <p id="wa-receipt-sub">Sent in-page to Saad Ahmad Shuvo (+880 1782 226 189) without leaving the site.</p>
                             </div>
                         </div>
                         <div class="wa-bubble-preview" id="wa-receipt-preview"></div>
@@ -2214,6 +2214,9 @@
                             <span id="wa-receipt-channel" style="color: var(--success);"><i class="fa-solid fa-shield-halved"></i> Direct Background Dispatch</span>
                         </div>
                         <div class="wa-receipt-actions">
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="wa-open-direct-link" style="padding: 9px 18px; font-size: 0.85rem; display: none;">
+                                <i class="fa-brands fa-whatsapp"></i> Open in WhatsApp
+                            </a>
                             <button type="button" class="wa-btn-secondary" id="wa-send-another-btn">
                                 <i class="fa-solid fa-rotate-left"></i> Send Another Message
                             </button>
@@ -2692,9 +2695,12 @@
             const waBtnText = document.getElementById('wa-btn-text');
             const waBtnIcon = document.getElementById('wa-btn-icon');
             const waReceiptCard = document.getElementById('wa-receipt-card');
+            const waReceiptHeading = document.getElementById('wa-receipt-heading');
+            const waReceiptSub = document.getElementById('wa-receipt-sub');
             const waReceiptPreview = document.getElementById('wa-receipt-preview');
             const waReceiptTime = document.getElementById('wa-receipt-time');
             const waReceiptChannel = document.getElementById('wa-receipt-channel');
+            const waOpenDirectLink = document.getElementById('wa-open-direct-link');
             const waSendAnotherBtn = document.getElementById('wa-send-another-btn');
 
             const waConfigBtn = document.getElementById('wa-config-btn');
@@ -2782,13 +2788,18 @@
                     // Ignore storage restrictions
                 }
 
+                let sentViaApi = false;
                 if (requests.length > 0) {
-                    await Promise.allSettled(requests);
-                } else {
-                    await new Promise(resolve => setTimeout(resolve, 950));
+                    const results = await Promise.allSettled(requests);
+                    sentViaApi = results.some(r => r.status === 'fulfilled' && (r.value.type === 'opaque' || r.value.ok));
                 }
 
-                return formattedText;
+                const waUrl = `https://wa.me/${WHATSAPP_DIRECT_CONFIG.targetPhone}?text=${encodedText}`;
+                if (!sentViaApi) {
+                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                }
+
+                return { formattedText, sentViaApi, waUrl };
             }
 
             waForm.addEventListener('submit', async function(e) {
@@ -2800,11 +2811,11 @@
                 const message = document.getElementById('wa-message').value.trim();
 
                 waSubmitBtn.disabled = true;
-                waBtnText.textContent = 'Dispatching to WhatsApp...';
+                waBtnText.textContent = 'Opening WhatsApp...';
                 waBtnIcon.className = 'fa-solid fa-circle-notch fa-spin';
 
                 try {
-                    await dispatchDirectWhatsAppMessage({
+                    const result = await dispatchDirectWhatsAppMessage({
                         name,
                         number,
                         subject,
@@ -2813,8 +2824,20 @@
 
                     const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     waReceiptPreview.textContent = `Name: ${name}\nWhatsApp: ${number}\nSubject: ${subject}\nMessage: ${message}`;
-                    waReceiptTime.innerHTML = `<i class="fa-regular fa-clock"></i> Sent at ${nowStr}`;
-                    waReceiptChannel.innerHTML = `<i class="fa-solid fa-check-double"></i> Delivered to +880 1782 226 189`;
+                    waReceiptTime.innerHTML = `<i class="fa-regular fa-clock"></i> ${nowStr}`;
+
+                    if (result.sentViaApi) {
+                        waReceiptHeading.textContent = 'Message Dispatched Directly!';
+                        waReceiptSub.textContent = 'Sent via configured gateway to Saad Ahmad Shuvo (+880 1782 226 189).';
+                        waReceiptChannel.innerHTML = `<i class="fa-solid fa-check-double"></i> Delivered to +880 1782 226 189`;
+                        waOpenDirectLink.style.display = 'none';
+                    } else {
+                        waReceiptHeading.textContent = 'Ready to Send on WhatsApp';
+                        waReceiptSub.textContent = 'WhatsApp was opened with your pre-filled message. If it did not open, click below.';
+                        waReceiptChannel.innerHTML = `<i class="fa-brands fa-whatsapp"></i> WhatsApp Direct (+880 1782 226 189)`;
+                        waOpenDirectLink.href = result.waUrl;
+                        waOpenDirectLink.style.display = 'inline-flex';
+                    }
 
                     waForm.style.display = 'none';
                     waReceiptCard.classList.add('active');
